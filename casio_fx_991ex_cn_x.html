@@ -1,0 +1,2644 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>CASIO fx-991EX / CN X 科学计算器</title>
+  <!-- 引入 Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- 引入 Decimal.js 高精度十进制运算库 (配置30位内部计算精度) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/decimal.js/10.4.3/decimal.min.js"></script>
+  <!-- 引入专业等宽及无衬线字体 -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    /* 全局防误触、禁止选中、移动端全屏视口锁死 */
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-touch-callout: none;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background-color: #141518;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      color: #f3f4f6;
+    }
+
+    /* 计算器机身碳黑金属拉丝质感 */
+    .calc-chassis {
+      background: linear-gradient(165deg, #25272c 0%, #18191d 45%, #111215 100%);
+      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.08), 0 12px 32px rgba(0, 0, 0, 0.85);
+    }
+
+    /* 高对比度点阵液晶屏 (LCD) */
+    .lcd-bezel {
+      background: linear-gradient(180deg, #0e0f12 0%, #1c1e24 100%);
+      border: 1.5px solid #2e3138;
+      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.9);
+    }
+
+    .lcd-screen {
+      background-color: #c5d1c0;
+      background-image: 
+        linear-gradient(rgba(18, 28, 18, 0.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(18, 28, 18, 0.035) 1px, transparent 1px);
+      background-size: 2px 2px;
+      color: #111812;
+      font-family: 'JetBrains Mono', monospace;
+      box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.35), 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    /* 液晶光标闪烁 */
+    @keyframes lcdBlink {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+    .lcd-cursor {
+      display: inline-block;
+      width: 2px;
+      height: 1.15em;
+      background-color: #111812;
+      vertical-align: middle;
+      animation: lcdBlink 0.9s infinite;
+      margin: 0 0.5px;
+    }
+    .lcd-cursor-ins {
+      width: 7px;
+      background-color: rgba(17, 24, 18, 0.45);
+      border-bottom: 2px solid #111812;
+    }
+
+    /* 物理按键触感与3D微倒角 */
+    .key-btn {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      border-radius: 5px;
+      transition: transform 0.04s ease, filter 0.04s ease, box-shadow 0.04s ease;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .key-btn:active, .key-btn.pressed {
+      transform: translateY(1.5px) scale(0.97);
+      filter: brightness(0.85);
+    }
+
+    /* 功能区深炭灰按键 */
+    .key-func {
+      background: linear-gradient(180deg, #32353d 0%, #23252b 100%);
+      border: 1px solid #15161a;
+      box-shadow: 0 2px 0 #0d0e11, inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      color: #f8fafc;
+    }
+
+    /* 数字区冷银灰按键 */
+    .key-num {
+      background: linear-gradient(180deg, #4b505c 0%, #383c46 100%);
+      border: 1px solid #1d1f24;
+      box-shadow: 0 2.5px 0 #121317, inset 0 1px 0 rgba(255, 255, 255, 0.18);
+      color: #ffffff;
+    }
+
+    /* 运算符按键 */
+    .key-op {
+      background: linear-gradient(180deg, #3f434e 0%, #2d3038 100%);
+      border: 1px solid #18191e;
+      box-shadow: 0 2.5px 0 #101114, inset 0 1px 0 rgba(255, 255, 255, 0.15);
+      color: #ffffff;
+    }
+
+    /* DEL / AC 专属橙红色按键 */
+    .key-del {
+      background: linear-gradient(180deg, #c25934 0%, #9b4122 100%);
+      border: 1px solid #592210;
+      box-shadow: 0 2.5px 0 #3a1509, inset 0 1px 0 rgba(255, 255, 255, 0.25);
+      color: #ffffff;
+    }
+
+    /* SHIFT / ALPHA 控制键 */
+    .key-shift {
+      background: linear-gradient(180deg, #3a3d46 0%, #272930 100%);
+      border: 1px solid #141519;
+      box-shadow: 0 2px 0 #0b0c0e, inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      color: #f5b027;
+    }
+    .key-alpha {
+      background: linear-gradient(180deg, #3a3d46 0%, #272930 100%);
+      border: 1px solid #141519;
+      box-shadow: 0 2px 0 #0b0c0e, inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      color: #f46a79;
+    }
+
+    /* 副功能标签颜色 */
+    .lbl-shift { color: #f5b027; }
+    .lbl-alpha { color: #f46a79; }
+
+    /* 四向导航键盘 (Replay D-Pad) */
+    .dpad-ring {
+      background: radial-gradient(circle at 50% 35%, #414550 0%, #262830 75%, #1a1b20 100%);
+      border: 1.5px solid #141518;
+      box-shadow: 0 3px 6px rgba(0, 0, 0, 0.65), inset 0 1px 1px rgba(255, 255, 255, 0.18);
+    }
+    .dpad-btn:active {
+      background-color: rgba(255, 255, 255, 0.12);
+    }
+
+    /* 自定义极细滚动条 */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="flex items-center justify-center">
+
+  <!-- 计算器主机外壳：移动端100%铺满，桌面端限制最大手机宽度并居中 -->
+  <div id="calculator-app" class="calc-chassis w-full max-w-[440px] h-full flex flex-col justify-between px-2.5 pt-2 pb-2.5 sm:rounded-2xl sm:h-[96dvh] sm:border sm:border-zinc-700">
+    
+    <!-- 顶部品牌与太阳能板装饰条 (极简高仿真) -->
+    <div class="flex items-center justify-between px-1.5 mb-1 shrink-0">
+      <div class="flex items-baseline gap-2">
+        <span class="font-bold tracking-wider text-sm text-zinc-100">CASIO</span>
+        <span class="text-[11px] font-semibold text-zinc-400 tracking-tight">fx-991EX</span>
+        <span class="text-[9px] italic font-serif text-sky-400/90">CLASSWIZ</span>
+      </div>
+      <!-- 模拟双电源太阳能电池板 -->
+      <div class="flex items-center gap-1.5">
+        <span class="text-[8px] text-zinc-500 uppercase tracking-widest">Two Way Power</span>
+        <div class="w-14 h-3.5 rounded-[2px] bg-[#241c1a] border border-zinc-700 grid grid-cols-4 divide-x divide-zinc-700/70 overflow-hidden shadow-inner">
+          <div></div><div></div><div></div><div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- LCD 液晶显示模块 -->
+    <div class="lcd-bezel rounded-lg p-1.5 mb-1.5 shrink-0">
+      <div class="lcd-screen rounded-[4px] h-[118px] sm:h-[128px] flex flex-col justify-between px-2.5 py-1.5 relative overflow-hidden">
+        
+        <!-- 顶部状态指示栏 -->
+        <div class="flex items-center justify-between text-[10px] font-bold tracking-tight border-b border-[#111812]/15 pb-0.5 leading-none">
+          <div class="flex items-center gap-1">
+            <span id="ind-shift" class="px-1 py-[1px] rounded-[2px] bg-[#111812] text-[#c5d1c0] opacity-15 transition-opacity">S</span>
+            <span id="ind-alpha" class="px-1 py-[1px] rounded-[2px] bg-[#111812] text-[#c5d1c0] opacity-15 transition-opacity">A</span>
+            <span id="ind-hyp" class="px-1 py-[1px] rounded-[2px] bg-[#111812] text-[#c5d1c0] opacity-15 transition-opacity">HYP</span>
+            <span id="ind-sto" class="px-1 py-[1px] rounded-[2px] bg-[#111812] text-[#c5d1c0] opacity-15 transition-opacity">STO</span>
+            <span id="ind-m" class="px-1 py-[1px] rounded-[2px] bg-[#111812] text-[#c5d1c0] opacity-15 transition-opacity">M</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <span id="ind-angle" class="px-1 py-[1px] border border-[#111812]/60 rounded-[2px] cursor-pointer" title="点击切换角度制">DEG</span>
+            <span id="ind-format" class="px-1 py-[1px] bg-[#111812]/15 rounded-[2px]">MATH</span>
+            <span id="ind-mode" class="px-1 py-[1px] bg-[#111812] text-[#c5d1c0] rounded-[2px]">COMP</span>
+          </div>
+        </div>
+
+        <!-- 中部输入与交互区 (支持公式预览、光标编辑、多模式向导) -->
+        <div id="lcd-main-area" class="flex-1 flex flex-col justify-between overflow-hidden pt-1">
+          <!-- 表达式编辑行 -->
+          <div id="lcd-input-scroll" class="w-full overflow-x-auto no-scrollbar whitespace-nowrap text-[16px] sm:text-[17px] font-medium leading-snug tracking-tight min-h-[26px] flex items-center">
+            <span id="lcd-input-display"></span>
+          </div>
+
+          <!-- 交互式子模式面板 (用于 EQN / MATRIX / VECTOR / BASE-N / SETUP / OPTN 弹窗提示) -->
+          <div id="lcd-overlay-panel" class="hidden absolute inset-0 top-[21px] bg-[#c5d1c0] z-10 px-2 py-1 flex flex-col justify-between text-[11px] leading-tight overflow-y-auto">
+            <!-- 动态填充子菜单内容 -->
+          </div>
+
+          <!-- 底部结果输出行 -->
+          <div class="w-full flex items-end justify-between gap-2 pt-0.5 border-t border-[#111812]/10">
+            <span id="lcd-result-tag" class="text-[9px] font-bold opacity-60 uppercase shrink-0"></span>
+            <div id="lcd-output-display" class="text-right text-[21px] sm:text-[23px] font-bold tracking-tight leading-none overflow-x-auto no-scrollbar whitespace-nowrap">
+              0
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- 顶部控制区：SHIFT / ALPHA | 四向导航键 | MODE/SETUP / ON -->
+    <div class="grid grid-cols-12 items-center gap-1.5 px-0.5 mb-1.5 shrink-0">
+      <!-- 左侧 SHIFT & ALPHA -->
+      <div class="col-span-4 flex flex-col gap-1">
+        <div class="grid grid-cols-2 gap-1.5">
+          <div class="flex flex-col items-center">
+            <span class="text-[8.5px] font-bold lbl-shift tracking-wider mb-0.5">SHIFT</span>
+            <button data-key="SHIFT" class="key-btn key-shift w-full h-7 text-[10px] font-bold">SHIFT</button>
+          </div>
+          <div class="flex flex-col items-center">
+            <span class="text-[8.5px] font-bold lbl-alpha tracking-wider mb-0.5">ALPHA</span>
+            <button data-key="ALPHA" class="key-btn key-alpha w-full h-7 text-[10px] font-bold">ALPHA</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 中间四向导航键 (Replay) -->
+      <div class="col-span-4 flex items-center justify-center">
+        <div class="dpad-ring w-[78px] h-[54px] rounded-[26px] relative flex items-center justify-center">
+          <span class="text-[7px] font-bold text-zinc-400 tracking-widest pointer-events-none">REPLAY</span>
+          <button data-key="UP" aria-label="Up" class="dpad-btn absolute top-0 left-1/2 -translate-x-1/2 w-8 h-4 flex items-center justify-center text-zinc-200 text-[9px] rounded-t-full">▲</button>
+          <button data-key="DOWN" aria-label="Down" class="dpad-btn absolute bottom-0 left-1/2 -translate-x-1/2 w-8 h-4 flex items-center justify-center text-zinc-200 text-[9px] rounded-b-full">▼</button>
+          <button data-key="LEFT" aria-label="Left" class="dpad-btn absolute left-0 top-1/2 -translate-y-1/2 w-5 h-7 flex items-center justify-center text-zinc-200 text-[9px] rounded-l-full">◀</button>
+          <button data-key="RIGHT" aria-label="Right" class="dpad-btn absolute right-0 top-1/2 -translate-y-1/2 w-5 h-7 flex items-center justify-center text-zinc-200 text-[9px] rounded-r-full">▶</button>
+        </div>
+      </div>
+
+      <!-- 右侧 MODE/SETUP & ON -->
+      <div class="col-span-4 flex flex-col gap-1">
+        <div class="grid grid-cols-2 gap-1.5">
+          <div class="flex flex-col items-center">
+            <span class="text-[8.5px] font-bold lbl-shift tracking-tight mb-0.5">SETUP</span>
+            <button data-key="MODE" class="key-btn key-func w-full h-7 text-[9.5px] font-semibold">MODE</button>
+          </div>
+          <div class="flex flex-col items-center">
+            <span class="text-[8.5px] font-bold text-zinc-400 tracking-tight mb-0.5">RESET</span>
+            <button data-key="ON" class="key-btn key-func w-full h-7 text-[10px] font-bold text-emerald-400">ON</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 功能扩展区：严格 6列 × 4行 紧凑布局 -->
+    <div class="grid grid-cols-6 gap-x-1 gap-y-1 px-0.5 mb-1.5 shrink-0">
+      
+      <!-- 第1行：OPTN | CALC (SOLVE) | ∫dx (d/dx) | [x] (变量x / Abs) | Log_a(b) (10^x) | x⁻¹ (x!) -->
+      <div class="flex flex-col items-center">
+        <div class="h-3 flex items-center justify-center text-[8px] font-bold"><span class="lbl-shift">QR</span></div>
+        <button data-key="OPTN" class="key-btn key-func w-full h-[27px] text-[10px] font-semibold">OPTN</button>
+      </div>
+      <div class="flex flex-col items-center">
+        <div class="h-3 flex items-center justify-between w-full px-0.5 text-[7.5px] font-bold"><span class="lbl-shift">SOLVE</span><span class="lbl-alpha">=</span></div>
+        <button data-key="CALC" class="key-btn key-func w-full h-[27px] text-[10px] font-semibold">CALC</button>
+      </div>
+      <div class="flex flex-col items-center">
+        <div class="h-3 flex items-center justify-between w-full px-0.5 text-[7.5px] font-bold"><span class="lbl-shift">d/dx</span><span class="lbl-alpha">:</span></div>
+        <button data-key="INT" class="key-btn key-func w-full h-[27px] text-[10.5px] font-semibold">∫dx</button>
+      </div>
+      <div class="flex flex-col items-center">
+        <div class="h-3 flex items-center justify-center text-[7.5px] font-bold"><span class="lbl-shift">Abs</span></div>
+        <button data-key="VAR_X" class="key-btn key-func w-full h-[27px] text-[11px] italic font-serif font-bold text-sky-300">x</button>
+      </div>
+      <div class="flex flex-col items-center">
+        <div class="h-3 flex items-center justify-center text-[7.5px] font-bold"><span class="lbl-shift">10ˣ</span></div>
+        <button data-key="LOGAB" class="key-btn key-func w-full h-[27px] text-[9.5px] font-semibold">log<sub class="text-[7px]">□</sub>□</button>
+      </div>
+      <div class="flex flex-col items-center">
+        <div class="h-3 flex items-center justify-center text-[8px] font-bold"><span class="lbl-shift">x!</span></div>
+        <button data-key="INV" class="key-btn key-func w-full h-[27px] text-[10.5px] font-semibold">x⁻¹</button>
+      </div>
+
+      <!-- 第2行：分数键 a/b | √ (³√) | x² (x³) | x^□ (ˣ√) | log (10^x) | ln (e^x) -->
+      <div class="flex flex-col items-center">
+        <div class="h-3 flex items-center justify-center text-[7.5px] font-bold"><span class="lbl-shift">a b/c</span></div>
+        <button data-key="FRAC" class="key-btn key-func w-full h-[27px] text-[10.5px] font-semibold leading-none">
+          <span class="border-b border-white px-1 text-[8px]">■</span>
+          <span class="text-[8px] mt-[1px]">□</span>
+        </button>
+      </div>
+      <div class="flex flex-col items-center">
+        <div class="h-3 flex items-center justify-center text-[8px] font-bold"><span class="lbl-shift">³√</span></div>
+        <button data-key="SQRT" class="key-btn key-func w-full h-[27px] text-[11px] font-semibold">√■</button>
+      </div>
+      <div class="flex flex-col items-center">
+        <div class="h-3 flex items-center justify-center text-[8px] font-bold"><span class="lbl-shift">x³</span></div>
+        <button data-key="SQR" class="key-btn key-func w-full h-[27px] text-[10.5px] font-semibold">x²</button>
+      </div>
+      <div class="flex flex-col items-center">
+        <div class="h-3 flex items-center justify-center text-[8px] font-bold"><span class="lbl-shift">ˣ√</span></div>
+        <button data-key="POW" class="key-btn key-func w-full h-[27px] text-[10.5px] font-semibold">x<sup class="text-[7px]">■</sup></button>
+      </div>
+      <div class="flex flex-col items-center">
+        <div class="h-3 flex items-center justify-center text-[8px] font-bold"><span class="lbl-shift">10ˣ</span></div>
+        <button data-key="LOG" class="key-btn key-func w-full h-[27px] text-[10.5px] font-semibold">log</button>
+      </div>
+      <div class="flex flex-col items-center">
+        <div class="h-3 flex items-center justify-between w-full px-0.5 text-[7.5px] font-bold"><span class="lbl-shift">eˣ</span><span class="lbl-alpha">e</span></div>
+        <button data-key="LN" class="key-btn key-func w-full h-[27px] text-[10.5px] font-semibold">ln</button>
+      </div>
+
+      <!-- 第3行：(-) (A) | °'" (B) | hyp (C) | sin (sin⁻¹ / D) | cos (cos⁻¹ / E) | tan (tan⁻¹ / F) -->
+      <div class="flex flex-col items-center">
+        <div class="h-3 flex items-center justify-between w-full px-0.5 text-[7.5px] font-bold"><span class="lbl-shift">∠</span><span class="lbl-alpha">A</span></div>
+        <button data-key="NEG" class="key-btn key-func w-full h-[27px] text-[10.5px] font-semibold">(-)</button>
+      </div>
+      <div class="flex flex-col items-center">
+        <div class="h-3 flex items-center justify-between w-full px-0.5 text-[7.5px] font-bold"><span class="lbl-shift">FACT</span><span class="lbl-alpha">B</span></div>
+        <button data-key="DMS" class="key-btn key-func w-full h-[27px] text-[10px] font-semibold">°’”</button>
+      </div>
+      <div class="flex flex-col items-center">
+        <div class="h-3 flex items-center justify-between w-full px-0.5 text-[7.5px] font-bold"><span class="lbl-shift">Abs</span><span class="lbl-alpha">C</span></div>
+        <button data-key="HYP" class="key-btn key-func w-full h-[27px] text-[10px] font-semibold">hyp</button>
+      </div>
+      <div class="flex flex-col items-center">
+        <div class="h-3 flex items-center justify-between w-full px-0.5 text-[7.5px] font-bold"><span class="lbl-shift">sin⁻¹</span><span class="lbl-alpha">D</span></div>
+        <button data-key="SIN" class="key-btn key-func w-full h-[27px] text-[10.5px] font-semibold">sin</button>
+      </div>
+      <div class="flex flex-col items-center">
+        <div class="h-3 flex items-center justify-between w-full px-0.5 text-[7.5px] font-bold"><span class="lbl-shift">cos⁻¹</span><span class="lbl-alpha">E</span></div>
+        <button data-key="COS" class="key-btn key-func w-full h-[27px] text-[10.5px] font-semibold">cos</button>
+      </div>
+      <div class="flex flex-col items-center">
+        <div class="h-3 flex items-center justify-between w-full px-0.5 text-[7.5px] font-bold"><span class="lbl-shift">tan⁻¹</span><span class="lbl-alpha">F</span></div>
+        <button data-key="TAN" class="key-btn key-func w-full h-[27px] text-[10.5px] font-semibold">tan</button>
+      </div>
+
+      <!-- 第4行：STO (RECALL) | ENG (←) | ( (%) | ) (, / X) | S<=>D (Y) | M+ (M- / M) -->
+      <div class="flex flex-col items-center">
+        <div class="h-3 flex items-center justify-center text-[7.5px] font-bold"><span class="lbl-shift">RECALL</span></div>
+        <button data-key="STO" class="key-btn key-func w-full h-[27px] text-[10px] font-semibold">STO</button>
+      </div>
+      <div class="flex flex-col items-center">
+        <div class="h-3 flex items-center justify-between w-full px-0.5 text-[7.5px] font-bold"><span class="lbl-shift">←</span><span class="lbl-alpha">i</span></div>
+        <button data-key="ENG" class="key-btn key-func w-full h-[27px] text-[10px] font-semibold">ENG</button>
+      </div>
+      <div class="flex flex-col items-center">
+        <div class="h-3 flex items-center justify-center text-[8px] font-bold"><span class="lbl-shift">%</span></div>
+        <button data-key="LPAREN" class="key-btn key-func w-full h-[27px] text-[11px] font-semibold">(</button>
+      </div>
+      <div class="flex flex-col items-center">
+        <div class="h-3 flex items-center justify-between w-full px-0.5 text-[8px] font-bold"><span class="lbl-shift">,</span><span class="lbl-alpha">X</span></div>
+        <button data-key="RPAREN" class="key-btn key-func w-full h-[27px] text-[11px] font-semibold">)</button>
+      </div>
+      <div class="flex flex-col items-center">
+        <div class="h-3 flex items-center justify-between w-full px-0.5 text-[7.5px] font-bold"><span class="lbl-shift">a+bi</span><span class="lbl-alpha">Y</span></div>
+        <button data-key="SD" class="key-btn key-func w-full h-[27px] text-[9.5px] font-semibold">S⇔D</button>
+      </div>
+      <div class="flex flex-col items-center">
+        <div class="h-3 flex items-center justify-between w-full px-0.5 text-[7.5px] font-bold"><span class="lbl-shift">M-</span><span class="lbl-alpha">M</span></div>
+        <button data-key="MPLUS" class="key-btn key-func w-full h-[27px] text-[10px] font-semibold">M+</button>
+      </div>
+    </div>
+
+    <!-- 主数字与基础运算区：严格 5列 × 4行 标准卡西欧排布 -->
+    <div class="grid grid-cols-5 gap-x-1.5 gap-y-1 px-0.5 flex-1 max-h-[210px]">
+      
+      <!-- 第1行：7 | 8 | 9 | DEL (INS) | AC (OFF) -->
+      <div class="flex flex-col items-center">
+        <div class="h-3 flex items-center justify-center text-[7.5px] font-bold text-zinc-400">CONST</div>
+        <button data-key="7" class="key-btn key-num w-full flex-1 text-[16px] font-bold">7</button>
+      </div>
+      <div class="flex flex-col items-center">
+        <div class="h-3 flex items-center justify-center text-[7.5px] font-bold text-zinc-400">CONV</div>
+        <button data-key="8" class="key-btn key-num w-full flex-1 text-[16px] font-bold">8</button>
+      </div>
+      <div class="flex flex-col items-center">
+        <div class="h-3 flex items-center justify-center text-[7.5px] font-bold text-zinc-400">CLR</div>
+        <button data-key="9" class="key-btn key-num w-full flex-1 text-[16px] font-bold">9</button>
+      </div>
+      <div class="flex flex-col items-center">
+        <div class="h-3 flex items-center justify-center text-[8px] font-bold"><span class="lbl-shift">INS</span></div>
+        <button data-key="DEL" class="key-btn key-del w-full flex-1 text-[13px] font-bold">DEL</button>
+      </div>
+      <div class="flex flex-col items-center">
+        <div class="h-3 flex items-center justify-center text-[8px] font-bold"><span class="lbl-shift">OFF</span></div>
+        <button data-key="AC" class="key-btn key-del w-full flex-1 text-[13px] font-bold">AC</button>
+      </div>
+
+      <!-- 第2行：4 | 5 | 6 | × | ÷ -->
+      <div class="flex flex-col items-center">
+        <div class="h-3 flex items-center justify-center text-[7.5px] font-bold text-zinc-400">MATRIX</div>
+        <button data-key="4" class="key-btn key-num w-full flex-1 text-[16px] font-bold">4</button>
+      </div>
+      <div class="flex flex-col items-center">
+        <div class="h-3 flex items-center justify-center text-[7.5px] font-bold text-zinc-400">VECTOR</div>
+        <button data-key="5" class="key-btn key-num w-full flex-1 text-[16px] font-bold">5</button>
+      </div>
+      <div class="flex flex-col items-center">
+        <div class="h-3 flex items-center justify-center text-[7.5px] font-bold text-zinc-400">BASE</div>
+        <button data-key="6" class="key-btn key-num w-full flex-1 text-[16px] font-bold">6</button>
+      </div>
+      <div class="flex flex-col items-center">
+        <div class="h-3 flex items-center justify-center text-[8px] font-bold"><span class="lbl-shift">nPr</span></div>
+        <button data-key="MUL" class="key-btn key-op w-full flex-1 text-[17px] font-semibold">×</button>
+      </div>
+      <div class="flex flex-col items-center">
+        <div class="h-3 flex items-center justify-center text-[8px] font-bold"><span class="lbl-shift">nCr</span></div>
+        <button data-key="DIV" class="key-btn key-op w-full flex-1 text-[17px] font-semibold">÷</button>
+      </div>
+
+      <!-- 第3行：1 | 2 | 3 | + | - -->
+      <div class="flex flex-col items-center">
+        <div class="h-3 flex items-center justify-center text-[7.5px] font-bold text-zinc-400">STAT</div>
+        <button data-key="1" class="key-btn key-num w-full flex-1 text-[16px] font-bold">1</button>
+      </div>
+      <div class="flex flex-col items-center">
+        <div class="h-3 flex items-center justify-center text-[7.5px] font-bold text-zinc-400">CMPLX</div>
+        <button data-key="2" class="key-btn key-num w-full flex-1 text-[16px] font-bold">2</button>
+      </div>
+      <div class="flex flex-col items-center">
+        <div class="h-3 flex items-center justify-center text-[7.5px] font-bold text-zinc-400">EQN</div>
+        <button data-key="3" class="key-btn key-num w-full flex-1 text-[16px] font-bold">3</button>
+      </div>
+      <div class="flex flex-col items-center">
+        <div class="h-3 flex items-center justify-center text-[8px] font-bold"><span class="lbl-shift">Pol(</span></div>
+        <button data-key="ADD" class="key-btn key-op w-full flex-1 text-[17px] font-semibold">+</button>
+      </div>
+      <div class="flex flex-col items-center">
+        <div class="h-3 flex items-center justify-center text-[8px] font-bold"><span class="lbl-shift">Rec(</span></div>
+        <button data-key="SUB" class="key-btn key-op w-full flex-1 text-[17px] font-semibold">−</button>
+      </div>
+
+      <!-- 第4行：0 | . | ×10^x (π / e) | Ans (Rand) | = -->
+      <div class="flex flex-col items-center">
+        <div class="h-3 flex items-center justify-center text-[7.5px] font-bold"><span class="lbl-shift">Rnd</span></div>
+        <button data-key="0" class="key-btn key-num w-full flex-1 text-[16px] font-bold">0</button>
+      </div>
+      <div class="flex flex-col items-center">
+        <div class="h-3 flex items-center justify-between w-full px-0.5 text-[7.5px] font-bold"><span class="lbl-shift">Ran#</span><span class="lbl-alpha">RanInt</span></div>
+        <button data-key="DOT" class="key-btn key-num w-full flex-1 text-[18px] font-bold">.</button>
+      </div>
+      <div class="flex flex-col items-center">
+        <div class="h-3 flex items-center justify-between w-full px-0.5 text-[8px] font-bold"><span class="lbl-shift">π</span><span class="lbl-alpha">e</span></div>
+        <button data-key="EXP10" class="key-btn key-num w-full flex-1 text-[11px] font-bold">×10<sup class="text-[8px]">x</sup></button>
+      </div>
+      <div class="flex flex-col items-center">
+        <div class="h-3 flex items-center justify-between w-full px-0.5 text-[7.5px] font-bold"><span class="lbl-shift">DRG►</span><span class="lbl-alpha">Rand</span></div>
+        <button data-key="ANS" class="key-btn key-num w-full flex-1 text-[12px] font-bold">Ans</button>
+      </div>
+      <div class="flex flex-col items-center">
+        <div class="h-3 flex items-center justify-center text-[8px] font-bold"><span class="lbl-shift">≈</span></div>
+        <button data-key="EXE" class="key-btn key-op w-full flex-1 text-[18px] font-bold bg-gradient-to-b from-sky-700 to-sky-900 border-sky-950">=</button>
+      </div>
+    </div>
+
+  </div>
+
+<script>
+/**
+ * ============================================================================
+ * CASIO fx-991EX / CN X 高精度科学计算器核心引擎
+ * 架构说明：
+ * 1. Decimal.js 配置 32 位有效数字高精度环境，彻底消除 IEEE-754 浮点误差。
+ * 2. 完整词法分析 (Tokenizer) 与递归下降语法分析器 (Parser)，支持隐式乘法、
+ *    多参数函数、定积分(Gauss-Kronrod 15点自适应求积)、中心差分+理查森外推导数、
+ *    牛顿法 SOLVE 方程求根、复数算术、矩阵/向量代数、以及 BASE-N 进制转换。
+ * 3. 状态机管理：支持 SHIFT、ALPHA、HYP、STO、RCL、INS 插入模式、Replay 历史回溯、
+ *    S<=>D 分数与根号有理化/符号化近似引擎、ENG 工程计数法步进。
+ * ============================================================================
+ */
+
+// 1. 初始化高精度 Decimal 环境
+Decimal.set({
+  precision: 32,
+  rounding: Decimal.ROUND_HALF_UP,
+  toExpNeg: -10,
+  toExpPos: 12,
+  maxE: 999,
+  minE: -999
+});
+
+const D_PI = Decimal.acos(-1);
+const D_E = Decimal.exp(1);
+
+// 2. 全局计算器状态机
+const CalcState = {
+  mode: 'COMP',         // COMP | CMPLX | BASE | MATRIX | VECTOR | STAT | EQN
+  angleUnit: 'DEG',     // DEG | RAD | GRAD
+  formatMode: 'MATH',   // MATH | LINE
+  shift: false,
+  alpha: false,
+  hyp: false,
+  sto: false,
+  rcl: false,
+  insMode: false,
+  isOff: false,
+
+  // 表达式缓冲区（由 token 字符串数组构成，确保退格与光标移动原子化）
+  tokens: [],
+  cursor: 0,
+
+  // 计算结果与显示状态
+  lastResult: new Decimal(0),
+  lastComplex: { re: new Decimal(0), im: new Decimal(0), isComplex: false },
+  lastResultRaw: null,  // 存储原始数值或复数对象
+  displayMode: 'EXACT', // EXACT (分数/根号) | DECIMAL (小数) | ENG (工程计数)
+  engShift: 0,          // ENG 键偏移量
+
+  // 寄存器与内存变量 (A-F, X, Y, M, Ans)
+  vars: {
+    A: new Decimal(0),
+    B: new Decimal(0),
+    C: new Decimal(0),
+    D: new Decimal(0),
+    E: new Decimal(0),
+    F: new Decimal(0),
+    X: new Decimal(0),
+    Y: new Decimal(0),
+    M: new Decimal(0),
+    Ans: new Decimal(0)
+  },
+
+  // 历史记录 (Replay)
+  history: [],
+  historyIndex: -1,
+
+  // 多模式专用数据
+  baseRadix: 10, // 10 (DEC), 16 (HEX), 2 (BIN), 8 (OCT)
+  matrices: {
+    MatA: [[new Decimal(1), new Decimal(0)], [new Decimal(0), new Decimal(1)]],
+    MatB: [[new Decimal(2), new Decimal(1)], [new Decimal(1), new Decimal(2)]],
+    MatC: [[new Decimal(1), new Decimal(0), new Decimal(0)], [new Decimal(0), new Decimal(1), new Decimal(0)], [new Decimal(0), new Decimal(0), new Decimal(1)]]
+  },
+  vectors: {
+    VctA: [new Decimal(1), new Decimal(2), new Decimal(3)],
+    VctB: [new Decimal(4), new Decimal(5), new Decimal(6)],
+    VctC: [new Decimal(0), new Decimal(0), new Decimal(1)]
+  },
+  statData: [], // [{x: Decimal, y: Decimal}]
+  overlayOpen: false
+};
+
+// ============================================================================
+// 3. 高精度复数与数学工具库
+// ============================================================================
+class ComplexNum {
+  constructor(re = 0, im = 0) {
+    this.re = re instanceof Decimal ? re : new Decimal(re);
+    this.im = im instanceof Decimal ? im : new Decimal(im);
+  }
+  get isReal() {
+    return this.im.abs().lt('1e-24');
+  }
+  add(other) {
+    const o = other instanceof ComplexNum ? other : new ComplexNum(other, 0);
+    return new ComplexNum(this.re.plus(o.re), this.im.plus(o.im));
+  }
+  sub(other) {
+    const o = other instanceof ComplexNum ? other : new ComplexNum(other, 0);
+    return new ComplexNum(this.re.minus(o.re), this.im.minus(o.im));
+  }
+  mul(other) {
+    const o = other instanceof ComplexNum ? other : new ComplexNum(other, 0);
+    return new ComplexNum(
+      this.re.times(o.re).minus(this.im.times(o.im)),
+      this.re.times(o.im).plus(this.im.times(o.re))
+    );
+  }
+  div(other) {
+    const o = other instanceof ComplexNum ? other : new ComplexNum(other, 0);
+    const denom = o.re.pow(2).plus(o.im.pow(2));
+    if (denom.isZero()) throw new Error('Math ERROR');
+    return new ComplexNum(
+      this.re.times(o.re).plus(this.im.times(o.im)).div(denom),
+      this.im.times(o.re).minus(this.re.times(o.im)).div(denom)
+    );
+  }
+  abs() {
+    return this.re.pow(2).plus(this.im.pow(2)).sqrt();
+  }
+  arg(angleUnit = 'RAD') {
+    const rad = Decimal.atan2(this.im, this.re);
+    return fromRadians(rad, angleUnit);
+  }
+  conj() {
+    return new ComplexNum(this.re, this.im.neg());
+  }
+  pow(other) {
+    const o = other instanceof ComplexNum ? other : new ComplexNum(other, 0);
+    if (this.isReal && o.isReal) {
+      if (this.re.isNegative() && !o.re.isInteger()) {
+        if (CalcState.mode === 'CMPLX') {
+          // 复数幂 z^w = exp(w * ln(z))
+          const r = this.abs();
+          const theta = Decimal.atan2(this.im, this.re);
+          const lnRe = r.ln();
+          const lnIm = theta;
+          const expRe = o.re.times(lnRe).minus(o.im.times(lnIm));
+          const expIm = o.re.times(lnIm).plus(o.im.times(lnRe));
+          const mag = expRe.exp();
+          return new ComplexNum(mag.times(expIm.cos()), mag.times(expIm.sin()));
+        }
+        throw new Error('Math ERROR');
+      }
+      if (this.re.isZero() && o.re.lte(0)) throw new Error('Math ERROR');
+      return new ComplexNum(this.re.pow(o.re), 0);
+    }
+    if (this.re.isZero() && this.im.isZero()) {
+      if (o.re.gt(0)) return new ComplexNum(0, 0);
+      throw new Error('Math ERROR');
+    }
+    const r = this.abs();
+    const theta = Decimal.atan2(this.im, this.re);
+    const lnRe = r.ln();
+    const lnIm = theta;
+    const wLnRe = o.re.times(lnRe).minus(o.im.times(lnIm));
+    const wLnIm = o.re.times(lnIm).plus(o.im.times(lnRe));
+    const mag = wLnRe.exp();
+    return new ComplexNum(mag.times(wLnIm.cos()), mag.times(wLnIm.sin()));
+  }
+}
+
+// 角度制转换辅助函数
+function toRadians(val, unit = CalcState.angleUnit) {
+  const d = val instanceof Decimal ? val : new Decimal(val);
+  if (unit === 'DEG') return d.times(D_PI).div(180);
+  if (unit === 'GRAD') return d.times(D_PI).div(200);
+  return d;
+}
+
+function fromRadians(rad, unit = CalcState.angleUnit) {
+  const r = rad instanceof Decimal ? rad : new Decimal(rad);
+  if (unit === 'DEG') return r.times(180).div(D_PI);
+  if (unit === 'GRAD') return r.times(200).div(D_PI);
+  return r;
+}
+
+// 精确三角函数（处理 90°, 180°, 270°, 360° 特殊角零点误差）
+function exactSin(x, unit = CalcState.angleUnit) {
+  if (unit === 'DEG') {
+    const mod = x.mod(360);
+    if (mod.isZero() || mod.abs().eq(180)) return new Decimal(0);
+    if (mod.eq(90) || mod.eq(-270)) return new Decimal(1);
+    if (mod.eq(-90) || mod.eq(270)) return new Decimal(-1);
+    if (mod.eq(30) || mod.eq(150) || mod.eq(-210) || mod.eq(-330)) return new Decimal('0.5');
+    if (mod.eq(-30) || mod.eq(-150) || mod.eq(210) || mod.eq(330)) return new Decimal('-0.5');
+  }
+  return toRadians(x, unit).sin();
+}
+
+function exactCos(x, unit = CalcState.angleUnit) {
+  if (unit === 'DEG') {
+    const mod = x.mod(360);
+    if (mod.abs().eq(90) || mod.abs().eq(270)) return new Decimal(0);
+    if (mod.isZero()) return new Decimal(1);
+    if (mod.abs().eq(180)) return new Decimal(-1);
+    if (mod.abs().eq(60) || mod.abs().eq(300)) return new Decimal('0.5');
+    if (mod.abs().eq(120) || mod.abs().eq(240)) return new Decimal('-0.5');
+  }
+  return toRadians(x, unit).cos();
+}
+
+function exactTan(x, unit = CalcState.angleUnit) {
+  if (unit === 'DEG') {
+    const mod = x.mod(180);
+    if (mod.abs().eq(90)) throw new Error('Math ERROR');
+    if (mod.isZero()) return new Decimal(0);
+    if (mod.eq(45) || mod.eq(-135)) return new Decimal(1);
+    if (mod.eq(-45) || mod.eq(135)) return new Decimal(-1);
+  }
+  const c = exactCos(x, unit);
+  if (c.abs().lt('1e-28')) throw new Error('Math ERROR');
+  return exactSin(x, unit).div(c);
+}
+
+// 高精度阶乘与排列组合
+function factorial(n) {
+  if (!n.isInteger() || n.isNegative()) throw new Error('Math ERROR');
+  const num = n.toNumber();
+  if (num > 170) throw new Error('Math ERROR');
+  let res = new Decimal(1);
+  for (let i = 2; i <= num; i++) res = res.times(i);
+  return res;
+}
+
+function nPr(n, r) {
+  if (!n.isInteger() || !r.isInteger() || n.isNegative() || r.isNegative() || r.gt(n)) {
+    throw new Error('Math ERROR');
+  }
+  const nn = n.toNumber();
+  const rr = r.toNumber();
+  if (nn > 10000) throw new Error('Math ERROR');
+  let res = new Decimal(1);
+  for (let i = 0; i < rr; i++) res = res.times(nn - i);
+  return res;
+}
+
+function nCr(n, r) {
+  if (!n.isInteger() || !r.isInteger() || n.isNegative() || r.isNegative() || r.gt(n)) {
+    throw new Error('Math ERROR');
+  }
+  let rr = r.toNumber();
+  const nn = n.toNumber();
+  if (rr > nn - rr) rr = nn - rr;
+  let res = new Decimal(1);
+  for (let i = 1; i <= rr; i++) {
+    res = res.times(nn - i + 1).div(i);
+  }
+  return res;
+}
+
+// ============================================================================
+// 4. 高精度数值微积分 & 牛顿法求解器
+// ============================================================================
+
+// 15点 Gauss-Kronrod 积分节点与权重 (G7-K15 经典高精度数值积分)
+const GK15_NODES = [
+  '0.991455371120812639206854697526329',
+  '0.949107912342758524526189684047851',
+  '0.864864423359769072789712788640926',
+  '0.741531185599394439863864773280788',
+  '0.586087235467691130294144838258730',
+  '0.405845151377397166906606412076961',
+  '0.207784955007898467600689403773245',
+  '0'
+].map(s => new Decimal(s));
+
+const GK15_WEIGHTS_K = [
+  '0.022935322010529224963732008058970',
+  '0.063092092629978553290700663189204',
+  '0.104790010322250183839876322541518',
+  '0.140653259715525918745189590510238',
+  '0.169004726639267902826583426598550',
+  '0.190350578064785409913256402421014',
+  '0.204432940075298892414161999234649',
+  '0.209482141084727828012999174891714'
+].map(s => new Decimal(s));
+
+const GK15_WEIGHTS_G = [
+  '0.129484966168869693270611432679082',
+  '0.279705391489276667901467771423780',
+  '0.381830050505118944950369775488975',
+  '0.417959183673469387755102040816327'
+].map(s => new Decimal(s));
+
+function gk15Rule(f, a, b) {
+  const halfLen = b.minus(a).div(2);
+  const center = a.plus(b).div(2);
+  const fCenter = f(center);
+  let resK = fCenter.times(GK15_WEIGHTS_K[7]);
+  let resG = fCenter.times(GK15_WEIGHTS_G[3]);
+
+  for (let j = 0; j < 7; j++) {
+    const abscissa = halfLen.times(GK15_NODES[j]);
+    const fVal1 = f(center.minus(abscissa));
+    const fVal2 = f(center.plus(abscissa));
+    const fSum = fVal1.plus(fVal2);
+    resK = resK.plus(GK15_WEIGHTS_K[j].times(fSum));
+    if (j % 2 === 1) {
+      resG = resG.plus(GK15_WEIGHTS_G[(j - 1) / 2].times(fSum));
+    }
+  }
+  const valK = resK.times(halfLen);
+  const valG = resG.times(halfLen);
+  const err = valK.minus(valG).abs();
+  return { val: valK, err };
+}
+
+function adaptiveGaussKronrod(f, a, b, tol = new Decimal('1e-12'), depth = 0) {
+  const { val, err } = gk15Rule(f, a, b);
+  if (err.lte(tol) || depth >= 12) {
+    return val;
+  }
+  const mid = a.plus(b).div(2);
+  const halfTol = tol.div(2);
+  return adaptiveGaussKronrod(f, a, mid, halfTol, depth + 1)
+    .plus(adaptiveGaussKronrod(f, mid, b, halfTol, depth + 1));
+}
+
+// 中心差分 + 理查森外推法 (Richardson Extrapolation) 求高阶精确导数
+function numericalDerivative(f, x0) {
+  let h = new Decimal('1e-5');
+  const D = [];
+  for (let i = 0; i < 4; i++) {
+    const fPlus = f(x0.plus(h));
+    const fMinus = f(x0.minus(h));
+    D[i] = fPlus.minus(fMinus).div(h.times(2));
+    h = h.div(2);
+  }
+  // 理查森外推加速收敛至 O(h^8)
+  for (let m = 1; m < 4; m++) {
+    const factor = new Decimal(4).pow(m);
+    for (let i = 3; i >= m; i--) {
+      D[i] = factor.times(D[i]).minus(D[i - 1]).div(factor.minus(1));
+    }
+  }
+  return D[3];
+}
+
+// 牛顿-拉夫逊 + 割线回退法求方程根 (SOLVE)
+function newtonSolve(f, x0) {
+  let x = x0;
+  const tol = new Decimal('1e-15');
+  for (let iter = 0; iter < 80; iter++) {
+    const fx = f(x);
+    if (fx.abs().lt(tol)) return x;
+    const dfx = numericalDerivative(f, x);
+    if (dfx.abs().lt('1e-22')) {
+      x = x.plus('0.01');
+      continue;
+    }
+    const step = fx.div(dfx);
+    x = x.minus(step);
+    if (step.abs().lt(tol)) return x;
+  }
+  return x;
+}
+
+// ============================================================================
+// 5. 词法与递归下降语法解析器 (Expression Parser)
+// ============================================================================
+function evaluateExpression(tokenList, customEnv = {}) {
+  if (!tokenList || tokenList.length === 0) return new ComplexNum(0, 0);
+
+  // 将 UI Token 序列转换为标准化词法单元
+  const rawStr = tokenList.join('');
+  if (!rawStr.trim()) return new ComplexNum(0, 0);
+
+  const lexemes = tokenizeString(rawStr);
+  let pos = 0;
+
+  function peek() { return lexemes[pos]; }
+  function consume() { return lexemes[pos++]; }
+
+  function getVar(name) {
+    if (Object.prototype.hasOwnProperty.call(customEnv, name)) {
+      const v = customEnv[name];
+      return v instanceof ComplexNum ? v : new ComplexNum(v, 0);
+    }
+    if (name === 'Ans' && CalcState.lastComplex && CalcState.lastComplex.isComplex) {
+      return new ComplexNum(CalcState.lastComplex.re, CalcState.lastComplex.im);
+    }
+    const v = CalcState.vars[name] || new Decimal(0);
+    return new ComplexNum(v, 0);
+  }
+
+  // 解析逗号分隔的参数列表
+  function parseArgs() {
+    const args = [];
+    if (peek() && peek().type === 'RPAREN') {
+      consume();
+      return args;
+    }
+    args.push(parseExpr());
+    while (peek() && peek().type === 'COMMA') {
+      consume();
+      args.push(parseExpr());
+    }
+    if (peek() && peek().type === 'RPAREN') {
+      consume();
+    } else {
+      throw new Error('Syntax ERROR');
+    }
+    return args;
+  }
+
+  // 入口：支持等号方程 (左-右) 供 SOLVE 使用
+  function parseExpr() {
+    let left = parseAddSub();
+    if (peek() && peek().type === 'EQ') {
+      consume();
+      const right = parseAddSub();
+      left = left.sub(right);
+    }
+    return left;
+  }
+
+  function parseAddSub() {
+    let node = parseMulDiv();
+    while (peek() && (peek().value === '+' || peek().value === '-' || peek().value === '−')) {
+      const op = consume().value;
+      const right = parseMulDiv();
+      node = op === '+' ? node.add(right) : node.sub(right);
+    }
+    return node;
+  }
+
+  function parseMulDiv() {
+    let node = parseImplicitMul();
+    while (peek() && (peek().value === '×' || peek().value === '*' || peek().value === '÷' || peek().value === '/' || peek().value === 'nPr' || peek().value === 'nCr')) {
+      const op = consume().value;
+      const right = parseImplicitMul();
+      if (op === '×' || op === '*') node = node.mul(right);
+      else if (op === '÷' || op === '/') node = node.div(right);
+      else if (op === 'nPr') {
+        if (!node.isReal || !right.isReal) throw new Error('Math ERROR');
+        node = new ComplexNum(nPr(node.re, right.re), 0);
+      } else if (op === 'nCr') {
+        if (!node.isReal || !right.isReal) throw new Error('Math ERROR');
+        node = new ComplexNum(nCr(node.re, right.re), 0);
+      }
+    }
+    return node;
+  }
+
+  // 支持隐式乘法：2π, 3sin(x), (a+b)(c+d), 2X
+  function parseImplicitMul() {
+    let node = parseUnary();
+    while (peek() && (
+      peek().type === 'LPAREN' ||
+      peek().type === 'CONST' ||
+      peek().type === 'VAR' ||
+      peek().type === 'FUNC'
+    )) {
+      const right = parseUnary();
+      node = node.mul(right);
+    }
+    return node;
+  }
+
+  function parseUnary() {
+    if (peek() && (peek().value === '-' || peek().value === '−' || peek().value === '(-)')) {
+      consume();
+      return parseUnary().mul(-1);
+    }
+    if (peek() && peek().value === '+') {
+      consume();
+      return parseUnary();
+    }
+    return parsePower();
+  }
+
+  // 右结合幂运算：a^b^c = a^(b^c)
+  function parsePower() {
+    let base = parsePostfix();
+    if (peek() && (peek().value === '^' || peek().value === '×10^')) {
+      const op = consume().value;
+      const exp = parseUnary();
+      if (op === '×10^') {
+        const tenPow = new ComplexNum(10, 0).pow(exp);
+        return base.mul(tenPow);
+      }
+      return base.pow(exp);
+    }
+    return base;
+  }
+
+  // 后缀运算符：!, ², ³, ⁻¹, %, °
+  function parsePostfix() {
+    let node = parsePrimary();
+    while (peek() && peek().type === 'POSTFIX') {
+      const op = consume().value;
+      if (op === '!') {
+        if (!node.isReal) throw new Error('Math ERROR');
+        node = new ComplexNum(factorial(node.re), 0);
+      } else if (op === '²') {
+        node = node.pow(2);
+      } else if (op === '³') {
+        node = node.pow(3);
+      } else if (op === '⁻¹') {
+        node = new ComplexNum(1, 0).div(node);
+      } else if (op === '%') {
+        node = node.div(100);
+      } else if (op === '°') {
+        // 度分秒标记处理
+        node = node;
+      }
+    }
+    return node;
+  }
+
+  function parsePrimary() {
+    const tok = peek();
+    if (!tok) throw new Error('Syntax ERROR');
+
+    if (tok.type === 'NUMBER') {
+      consume();
+      // 处理科学计数法 1.2E5
+      return new ComplexNum(new Decimal(tok.value), 0);
+    }
+
+    if (tok.type === 'CONST') {
+      consume();
+      if (tok.value === 'π') return new ComplexNum(D_PI, 0);
+      if (tok.value === 'e') return new ComplexNum(D_E, 0);
+      if (tok.value === 'i') {
+        if (CalcState.mode !== 'CMPLX') throw new Error('Syntax ERROR');
+        return new ComplexNum(0, 1);
+      }
+      if (tok.value === 'Rand') return new ComplexNum(Decimal.random(15), 0);
+    }
+
+    if (tok.type === 'VAR') {
+      consume();
+      return getVar(tok.value);
+    }
+
+    if (tok.type === 'LPAREN') {
+      consume();
+      const expr = parseExpr();
+      if (!peek() || peek().type !== 'RPAREN') throw new Error('Syntax ERROR');
+      consume();
+      return expr;
+    }
+
+    if (tok.type === 'FUNC') {
+      const fn = consume().value;
+      if (peek() && peek().type === 'LPAREN') consume();
+      else throw new Error('Syntax ERROR');
+
+      // 特殊微积分求值函数：∫(expr, a, b) 与 d/dx(expr, x0)
+      if (fn === '∫') {
+        const exprStartPos = pos;
+        // 找到顶层逗号分割出表达式、下限 a、上限 b
+        const subToks = extractCallSubTokens(lexemes, pos);
+        if (subToks.argLexemes.length !== 3) throw new Error('Argument ERROR');
+        pos = subToks.endPos;
+
+        const aVal = evalSubLexemes(subToks.argLexemes[1], customEnv).re;
+        const bVal = evalSubLexemes(subToks.argLexemes[2], customEnv).re;
+        const integrand = (xDec) => {
+          const env = Object.assign({}, customEnv, { X: xDec, x: xDec });
+          return evalSubLexemes(subToks.argLexemes[0], env).re;
+        };
+        const integralRes = adaptiveGaussKronrod(integrand, aVal, bVal);
+        return new ComplexNum(integralRes, 0);
+      }
+
+      if (fn === 'd/dx') {
+        const subToks = extractCallSubTokens(lexemes, pos);
+        if (subToks.argLexemes.length !== 2) throw new Error('Argument ERROR');
+        pos = subToks.endPos;
+
+        const x0Val = evalSubLexemes(subToks.argLexemes[1], customEnv).re;
+        const targetFn = (xDec) => {
+          const env = Object.assign({}, customEnv, { X: xDec, x: xDec });
+          return evalSubLexemes(subToks.argLexemes[0], env).re;
+        };
+        const derivRes = numericalDerivative(targetFn, x0Val);
+        return new ComplexNum(derivRes, 0);
+      }
+
+      const args = parseArgs();
+      return applyBuiltinFunction(fn, args);
+    }
+
+    throw new Error('Syntax ERROR');
+  }
+
+  const result = parseExpr();
+  if (pos < lexemes.length) throw new Error('Syntax ERROR');
+  return result;
+}
+
+// 辅助：提取多参数函数括号内的各参数词法切片（供积分与导数延迟求值使用）
+function extractCallSubTokens(lexemes, startPos) {
+  let depth = 1;
+  let i = startPos;
+  const argLexemes = [[]];
+  while (i < lexemes.length && depth > 0) {
+    const t = lexemes[i];
+    if (t.type === 'LPAREN') {
+      depth++;
+      argLexemes[argLexemes.length - 1].push(t);
+    } else if (t.type === 'RPAREN') {
+      depth--;
+      if (depth > 0) argLexemes[argLexemes.length - 1].push(t);
+    } else if (t.type === 'COMMA' && depth === 1) {
+      argLexemes.push([]);
+    } else {
+      argLexemes[argLexemes.length - 1].push(t);
+    }
+    i++;
+  }
+  if (depth !== 0) throw new Error('Syntax ERROR');
+  return { argLexemes, endPos: i };
+}
+
+function evalSubLexemes(subLex, env) {
+  const rebuilt = subLex.map(l => l.raw || l.value);
+  return evaluateExpression(rebuilt, env);
+}
+
+// 执行内置函数
+function applyBuiltinFunction(fn, args) {
+  if (args.length === 0) throw new Error('Argument ERROR');
+  const z = args[0];
+
+  // 单参数实数函数检查
+  const requireReal = (c) => {
+    if (!c.isReal) throw new Error('Math ERROR');
+    return c.re;
+  };
+
+  switch (fn) {
+    case 'sin': {
+      const x = requireReal(z);
+      return new ComplexNum(exactSin(x), 0);
+    }
+    case 'cos': {
+      const x = requireReal(z);
+      return new ComplexNum(exactCos(x), 0);
+    }
+    case 'tan': {
+      const x = requireReal(z);
+      return new ComplexNum(exactTan(x), 0);
+    }
+    case 'sin⁻¹': {
+      const x = requireReal(z);
+      if (x.lt(-1) || x.gt(1)) throw new Error('Math ERROR');
+      return new ComplexNum(fromRadians(x.asin()), 0);
+    }
+    case 'cos⁻¹': {
+      const x = requireReal(z);
+      if (x.lt(-1) || x.gt(1)) throw new Error('Math ERROR');
+      return new ComplexNum(fromRadians(x.acos()), 0);
+    }
+    case 'tan⁻¹': {
+      const x = requireReal(z);
+      return new ComplexNum(fromRadians(x.atan()), 0);
+    }
+    case 'sinh': return new ComplexNum(requireReal(z).sinh(), 0);
+    case 'cosh': return new ComplexNum(requireReal(z).cosh(), 0);
+    case 'tanh': return new ComplexNum(requireReal(z).tanh(), 0);
+    case 'sinh⁻¹': return new ComplexNum(requireReal(z).asinh(), 0);
+    case 'cosh⁻¹': {
+      const x = requireReal(z);
+      if (x.lt(1)) throw new Error('Math ERROR');
+      return new ComplexNum(x.acosh(), 0);
+    }
+    case 'tanh⁻¹': {
+      const x = requireReal(z);
+      if (x.lte(-1) || x.gte(1)) throw new Error('Math ERROR');
+      return new ComplexNum(x.atanh(), 0);
+    }
+    case 'ln': {
+      const x = requireReal(z);
+      if (x.lte(0)) throw new Error('Math ERROR');
+      return new ComplexNum(x.ln(), 0);
+    }
+    case 'log': {
+      const x = requireReal(z);
+      if (x.lte(0)) throw new Error('Math ERROR');
+      return new ComplexNum(x.log(10), 0);
+    }
+    case 'logab': {
+      if (args.length !== 2) throw new Error('Argument ERROR');
+      const base = requireReal(args[0]);
+      const val = requireReal(args[1]);
+      if (base.lte(0) || base.eq(1) || val.lte(0)) throw new Error('Math ERROR');
+      return new ComplexNum(val.ln().div(base.ln()), 0);
+    }
+    case '√': {
+      if (z.isReal) {
+        if (z.re.lt(0)) {
+          if (CalcState.mode === 'CMPLX') return new ComplexNum(0, z.re.abs().sqrt());
+          throw new Error('Math ERROR');
+        }
+        return new ComplexNum(z.re.sqrt(), 0);
+      }
+      return z.pow(new ComplexNum('0.5', 0));
+    }
+    case '³√': {
+      const x = requireReal(z);
+      return new ComplexNum(x.cbrt(), 0);
+    }
+    case 'xroot': {
+      if (args.length !== 2) throw new Error('Argument ERROR');
+      const n = requireReal(args[0]);
+      const x = requireReal(args[1]);
+      if (n.isZero()) throw new Error('Math ERROR');
+      if (x.lt(0)) {
+        if (n.isInteger() && !n.mod(2).isZero()) {
+          return new ComplexNum(x.abs().pow(new Decimal(1).div(n)).neg(), 0);
+        }
+        throw new Error('Math ERROR');
+      }
+      return new ComplexNum(x.pow(new Decimal(1).div(n)), 0);
+    }
+    case 'Abs': {
+      return new ComplexNum(z.abs(), 0);
+    }
+    case 'Arg': {
+      return new ComplexNum(z.arg(CalcState.angleUnit), 0);
+    }
+    case 'Conjg': {
+      return z.conj();
+    }
+    case 'ReP': return new ComplexNum(z.re, 0);
+    case 'ImP': return new ComplexNum(z.im, 0);
+    case 'Rnd': {
+      const x = requireReal(z);
+      return new ComplexNum(x.toDecimalPlaces(10), 0);
+    }
+    case 'RanInt': {
+      if (args.length !== 2) throw new Error('Argument ERROR');
+      const a = requireReal(args[0]).ceil();
+      const b = requireReal(args[1]).floor();
+      if (a.gt(b)) throw new Error('Math ERROR');
+      const rand = Decimal.random(15).times(b.minus(a).plus(1)).floor().plus(a);
+      return new ComplexNum(rand, 0);
+    }
+    case 'Pol': {
+      if (args.length !== 2) throw new Error('Argument ERROR');
+      const x = requireReal(args[0]);
+      const y = requireReal(args[1]);
+      const r = x.pow(2).plus(y.pow(2)).sqrt();
+      const theta = fromRadians(Decimal.atan2(y, x));
+      CalcState.vars.X = r;
+      CalcState.vars.Y = theta;
+      return new ComplexNum(r, 0);
+    }
+    case 'Rec': {
+      if (args.length !== 2) throw new Error('Argument ERROR');
+      const r = requireReal(args[0]);
+      const theta = requireReal(args[1]);
+      const x = r.times(exactCos(theta));
+      const y = r.times(exactSin(theta));
+      CalcState.vars.X = x;
+      CalcState.vars.Y = y;
+      return new ComplexNum(x, 0);
+    }
+    default:
+      throw new Error('Syntax ERROR');
+  }
+}
+
+// 字符串词法分割器
+function tokenizeString(str) {
+  const lexemes = [];
+  let i = 0;
+
+  const funcNames = [
+    'sin⁻¹', 'cos⁻¹', 'tan⁻¹', 'sinh⁻¹', 'cosh⁻¹', 'tanh⁻¹',
+    'sinh', 'cosh', 'tanh', 'sin', 'cos', 'tan',
+    'logab', 'xroot', 'RanInt', 'Conjg', 'Abs', 'Arg', 'ReP', 'ImP',
+    'Pol', 'Rec', 'Rnd', 'log', 'ln', '³√', '√', 'd/dx', '∫'
+  ];
+
+  while (i < str.length) {
+    const ch = str[i];
+    if (/\s/.test(ch)) { i++; continue; }
+
+    // 匹配数字（含小数）
+    if (/[0-9.]/.test(ch)) {
+      let numStr = '';
+      while (i < str.length && /[0-9.]/.test(str[i])) {
+        numStr += str[i++];
+      }
+      if ((numStr.match(/\./g) || []).length > 1) throw new Error('Syntax ERROR');
+      lexemes.push({ type: 'NUMBER', value: numStr, raw: numStr });
+      continue;
+    }
+
+    // 匹配多字符运算符 ×10^, nPr, nCr, (-)
+    if (str.startsWith('×10^', i)) {
+      lexemes.push({ type: 'OP', value: '×10^', raw: '×10^' });
+      i += 4; continue;
+    }
+    if (str.startsWith('nPr', i) || str.startsWith('nCr', i)) {
+      const op = str.slice(i, i + 3);
+      lexemes.push({ type: 'OP', value: op, raw: op });
+      i += 3; continue;
+    }
+    if (str.startsWith('(-)', i)) {
+      lexemes.push({ type: 'OP', value: '(-)', raw: '(-)' });
+      i += 3; continue;
+    }
+
+    // 匹配函数名
+    let matchedFunc = null;
+    for (const fn of funcNames) {
+      if (str.startsWith(fn, i)) {
+        matchedFunc = fn;
+        break;
+      }
+    }
+    if (matchedFunc) {
+      lexemes.push({ type: 'FUNC', value: matchedFunc, raw: matchedFunc });
+      i += matchedFunc.length;
+      continue;
+    }
+
+    // 匹配后缀运算符 ⁻¹
+    if (str.startsWith('⁻¹', i)) {
+      lexemes.push({ type: 'POSTFIX', value: '⁻¹', raw: '⁻¹' });
+      i += 2; continue;
+    }
+    if (ch === '²' || ch === '³' || ch === '!' || ch === '%' || ch === '°') {
+      lexemes.push({ type: 'POSTFIX', value: ch, raw: ch });
+      i++; continue;
+    }
+
+    // 匹配常量 π, e, i, Rand
+    if (str.startsWith('Rand', i)) {
+      lexemes.push({ type: 'CONST', value: 'Rand', raw: 'Rand' });
+      i += 4; continue;
+    }
+    if (ch === 'π' || ch === 'e' || ch === 'i') {
+      lexemes.push({ type: 'CONST', value: ch, raw: ch });
+      i++; continue;
+    }
+
+    // 匹配变量 Ans, A-F, X, Y, M, x
+    if (str.startsWith('Ans', i)) {
+      lexemes.push({ type: 'VAR', value: 'Ans', raw: 'Ans' });
+      i += 3; continue;
+    }
+    if (['A', 'B', 'C', 'D', 'E', 'F', 'X', 'Y', 'M'].includes(ch)) {
+      lexemes.push({ type: 'VAR', value: ch, raw: ch });
+      i++; continue;
+    }
+    if (ch === 'x') {
+      lexemes.push({ type: 'VAR', value: 'X', raw: 'x' });
+      i++; continue;
+    }
+
+    // 括号与逗号
+    if (ch === '(') { lexemes.push({ type: 'LPAREN', value: '(', raw: '(' }); i++; continue; }
+    if (ch === ')') { lexemes.push({ type: 'RPAREN', value: ')', raw: ')' }); i++; continue; }
+    if (ch === ',') { lexemes.push({ type: 'COMMA', value: ',', raw: ',' }); i++; continue; }
+    if (ch === '=') { lexemes.push({ type: 'EQ', value: '=', raw: '=' }); i++; continue; }
+
+    // 基础二元运算符
+    if (['+', '-', '−', '×', '*', '÷', '/', '^'].includes(ch)) {
+      lexemes.push({ type: 'OP', value: ch, raw: ch });
+      i++; continue;
+    }
+
+    throw new Error('Syntax ERROR');
+  }
+  return lexemes;
+}
+
+// ============================================================================
+// 6. 符号化输出与格式化引擎 (S<=>D 分数/根号化简 & ENG 工程计数)
+// ============================================================================
+
+// 连分数逼近法寻找精确有理分数 p/q
+function decimalToFraction(dec, maxDenom = 100000) {
+  if (!dec.isFinite() || dec.isInteger()) return null;
+  const sign = dec.isNegative() ? -1 : 1;
+  const x = dec.abs();
+  const intPart = x.floor();
+  const fracPart = x.minus(intPart);
+  if (fracPart.lt('1e-12')) return null;
+
+  let h1 = 1, h2 = 0, k1 = 0, k2 = 1;
+  let b = fracPart;
+  for (let iter = 0; iter < 25; iter++) {
+    const a = b.floor().toNumber();
+    const auxH = a * h1 + h2;
+    const auxK = a * k1 + k2;
+    if (auxK > maxDenom) break;
+    h2 = h1; h1 = auxH;
+    k2 = k1; k1 = auxK;
+    const rem = b.minus(a);
+    if (rem.lt('1e-13')) break;
+    b = new Decimal(1).div(rem);
+  }
+
+  if (k1 <= 1) return null;
+  const approx = intPart.plus(new Decimal(h1).div(k1));
+  if (approx.minus(x).abs().lt('1e-11')) {
+    const num = sign * (intPart.toNumber() * k1 + h1);
+    return { num, den: k1 };
+  }
+  return null;
+}
+
+// 尝试将小数识别为 k * √n / m 或 k * π / m 精确符号形式
+function trySymbolicForm(dec) {
+  if (dec.isZero() || dec.isInteger()) return null;
+
+  // 1. 优先尝试有理分数
+  const frac = decimalToFraction(dec);
+  if (frac) {
+    return `${frac.num}/${frac.den}`;
+  }
+
+  // 2. 尝试 π 的有理倍数: dec / π
+  const piRatio = dec.div(D_PI);
+  if (piRatio.isInteger() && piRatio.abs().lte(100)) {
+    const k = piRatio.toNumber();
+    return k === 1 ? 'π' : (k === -1 ? '-π' : `${k}π`);
+  }
+  const piFrac = decimalToFraction(piRatio, 360);
+  if (piFrac) {
+    const numStr = piFrac.num === 1 ? 'π' : (piFrac.num === -1 ? '-π' : `${piFrac.num}π`);
+    return `${numStr}/${piFrac.den}`;
+  }
+
+  // 3. 尝试二次根式 √n / m (常见三角函数与几何精确值)
+  const sq = dec.pow(2);
+  const sqFrac = decimalToFraction(sq, 144);
+  if (sqFrac && sqFrac.num > 0) {
+    // dec = sign * √(num/den) = sign * √(num*den) / den
+    const signStr = dec.isNegative() ? '-' : '';
+    let rad = sqFrac.num * sqFrac.den;
+    let out = 1;
+    for (let f = 2; f * f <= rad; f++) {
+      while (rad % (f * f) === 0) {
+        out *= f;
+        rad /= (f * f);
+      }
+    }
+    const g = gcd(out, sqFrac.den);
+    const numCoeff = out / g;
+    const denCoeff = sqFrac.den / g;
+    const coeffStr = numCoeff === 1 ? '' : `${numCoeff}`;
+    const sqrtStr = rad === 1 ? `${numCoeff}` : `${coeffStr}√(${rad})`;
+    return denCoeff === 1 ? `${signStr}${sqrtStr}` : `${signStr}${sqrtStr}/${denCoeff}`;
+  }
+
+  return null;
+}
+
+function gcd(a, b) {
+  a = Math.abs(a); b = Math.abs(b);
+  while (b !== 0) { const t = b; b = a % b; a = t; }
+  return a;
+}
+
+// 规范卡西欧 10位有效数字 + 科学计数法显示
+function formatDecimalCasio(dec, engShift = null) {
+  if (!dec.isFinite()) return 'Math ERROR';
+  if (dec.abs().lt('1e-26')) return '0';
+
+  if (engShift !== null) {
+    // ENG 工程计数模式：指数必须为 3 的倍数
+    const exp10 = dec.e;
+    let engExp = Math.floor(exp10 / 3) * 3 - engShift * 3;
+    const mantissa = dec.div(new Decimal(10).pow(engExp));
+    const mStr = mantissa.toSignificantDigits(10).toString();
+    return `${mStr}×10^${engExp}`;
+  }
+
+  // 常规显示：若指数在 [-3, 9] 之间直接输出十进制，否则输出科学计数法
+  const rounded = dec.toSignificantDigits(10);
+  if (rounded.abs().gte('1e10') || (rounded.abs().lt('1e-3') && !rounded.isZero())) {
+    const exp = rounded.e;
+    const mantissa = rounded.div(new Decimal(10).pow(exp)).toSignificantDigits(10);
+    return `${mantissa.toString()}×10^${exp}`;
+  }
+  return rounded.toFixed().replace(/\.?0+$/, '');
+}
+
+function formatResultOutput(resComplex) {
+  if (!resComplex) return { text: '0', tag: '' };
+
+  if (!resComplex.isReal) {
+    // 复数格式 a + bi
+    const reStr = formatDecimalCasio(resComplex.re);
+    const imAbs = resComplex.im.abs();
+    const imStr = imAbs.eq(1) ? '' : formatDecimalCasio(imAbs);
+    const sign = resComplex.im.isNegative() ? ' − ' : ' + ';
+    if (resComplex.re.abs().lt('1e-24')) {
+      return { text: `${resComplex.im.isNegative() ? '-' : ''}${imStr}i`, tag: 'CMPLX' };
+    }
+    return { text: `${reStr}${sign}${imStr}i`, tag: 'CMPLX' };
+  }
+
+  const val = resComplex.re;
+  if (CalcState.displayMode === 'ENG') {
+    return { text: formatDecimalCasio(val, CalcState.engShift), tag: 'ENG' };
+  }
+
+  if (CalcState.displayMode === 'EXACT' && CalcState.formatMode === 'MATH') {
+    const sym = trySymbolicForm(val);
+    if (sym) {
+      return { text: sym, tag: 'EXACT' };
+    }
+  }
+
+  return { text: formatDecimalCasio(val), tag: CalcState.displayMode === 'DECIMAL' ? 'DEC' : '' };
+}
+
+// ============================================================================
+// 7. 矩阵、向量、方程组 (EQN) 与进制 (BASE-N) 求解器
+// ============================================================================
+
+// 高斯-约旦消元法求解线性方程组 Ax = b (支持 2元、3元)
+function solveLinearSystem(A, b) {
+  const n = b.length;
+  const M = A.map((row, i) => [...row.map(v => new Decimal(v)), new Decimal(b[i])]);
+
+  for (let col = 0; col < n; col++) {
+    let pivot = col;
+    for (let row = col + 1; row < n; row++) {
+      if (M[row][col].abs().gt(M[pivot][col].abs())) pivot = row;
+    }
+    if (M[pivot][col].abs().lt('1e-22')) {
+      return { error: 'No Solution / Infinite' };
+    }
+    [M[col], M[pivot]] = [M[pivot], M[col]];
+
+    const divVal = M[col][col];
+    for (let j = col; j <= n; j++) M[col][j] = M[col][j].div(divVal);
+
+    for (let row = 0; row < n; row++) {
+      if (row !== col) {
+        const factor = M[row][col];
+        for (let j = col; j <= n; j++) {
+          M[row][j] = M[row][j].minus(factor.times(M[col][j]));
+        }
+      }
+    }
+  }
+  return { roots: M.map(row => row[n]) };
+}
+
+// 一元二次方程 ax² + bx + c = 0 求根（支持复数根）
+function solveQuadratic(a, b, c) {
+  const da = new Decimal(a), db = new Decimal(b), dc = new Decimal(c);
+  if (da.isZero()) return { error: 'Math ERROR (a=0)' };
+  const disc = db.pow(2).minus(da.times(dc).times(4));
+  const twoA = da.times(2);
+  if (disc.gte(0)) {
+    const sq = disc.sqrt();
+    const x1 = db.neg().plus(sq).div(twoA);
+    const x2 = db.neg().minus(sq).div(twoA);
+    return { x1: new ComplexNum(x1, 0), x2: new ComplexNum(x2, 0) };
+  } else {
+    const re = db.neg().div(twoA);
+    const im = disc.abs().sqrt().div(twoA);
+    return { x1: new ComplexNum(re, im), x2: new ComplexNum(re, im.neg()) };
+  }
+}
+
+// 一元三次方程 ax³ + bx² + cx + d = 0 求根 (卡尔达诺公式 + 牛顿精化)
+function solveCubic(a, b, c, d) {
+  const da = new Decimal(a), db = new Decimal(b), dc = new Decimal(c), dd = new Decimal(d);
+  if (da.isZero()) return { error: 'Math ERROR (a=0)' };
+  // 归一化 x³ + px² + qx + r = 0
+  const p = db.div(da), q = dc.div(da), r = dd.div(da);
+  // 令 x = t - p/3 => t³ + At + B = 0
+  const A = q.minus(p.pow(2).div(3));
+  const B = p.pow(3).times(2).div(27).minus(p.times(q).div(3)).plus(r);
+  const delta = B.pow(2).div(4).plus(A.pow(3).div(27));
+  const shift = p.div(3);
+
+  if (delta.gt('1e-22')) {
+    // 1个实根 + 2个共轭复根
+    const sq = delta.sqrt();
+    const u = B.neg().div(2).plus(sq).cbrt();
+    const v = B.neg().div(2).minus(sq).cbrt();
+    const t1 = u.plus(v);
+    const x1 = new ComplexNum(t1.minus(shift), 0);
+    const re2 = t1.neg().div(2).minus(shift);
+    const im2 = u.minus(v).times(new Decimal(3).sqrt()).div(2).abs();
+    return {
+      x1,
+      x2: new ComplexNum(re2, im2),
+      x3: new ComplexNum(re2, im2.neg())
+    };
+  } else {
+    // 3个实根
+    const rLen = A.abs().div(3).sqrt();
+    if (rLen.isZero()) {
+      const x1 = new ComplexNum(shift.neg(), 0);
+      return { x1, x2: x1, x3: x1 };
+    }
+    let cosPhi = B.neg().div(2).div(rLen.pow(3));
+    if (cosPhi.gt(1)) cosPhi = new Decimal(1);
+    if (cosPhi.lt(-1)) cosPhi = new Decimal(-1);
+    const phi = cosPhi.acos();
+    const twoR = rLen.times(2);
+    const x1 = twoR.times(phi.div(3).cos()).minus(shift);
+    const x2 = twoR.times(phi.plus(D_PI.times(2)).div(3).cos()).minus(shift);
+    const x3 = twoR.times(phi.plus(D_PI.times(4)).div(3).cos()).minus(shift);
+    return {
+      x1: new ComplexNum(x1, 0),
+      x2: new ComplexNum(x2, 0),
+      x3: new ComplexNum(x3, 0)
+    };
+  }
+}
+
+// 矩阵核心算法 (2x2 与 3x3)
+const MatrixOps = {
+  add(A, B) {
+    if (A.length !== B.length || A[0].length !== B[0].length) throw new Error('Dim ERROR');
+    return A.map((r, i) => r.map((v, j) => v.plus(B[i][j])));
+  },
+  sub(A, B) {
+    if (A.length !== B.length || A[0].length !== B[0].length) throw new Error('Dim ERROR');
+    return A.map((r, i) => r.map((v, j) => v.minus(B[i][j])));
+  },
+  mul(A, B) {
+    if (A[0].length !== B.length) throw new Error('Dim ERROR');
+    const res = Array.from({ length: A.length }, () => Array(B[0].length).fill(new Decimal(0)));
+    for (let i = 0; i < A.length; i++) {
+      for (let j = 0; j < B[0].length; j++) {
+        let sum = new Decimal(0);
+        for (let k = 0; k < B.length; k++) sum = sum.plus(A[i][k].times(B[k][j]));
+        res[i][j] = sum;
+      }
+    }
+    return res;
+  },
+  trn(A) {
+    return A[0].map((_, j) => A.map(row => row[j]));
+  },
+  det(A) {
+    if (A.length !== A[0].length) throw new Error('Dim ERROR');
+    if (A.length === 2) {
+      return A[0][0].times(A[1][1]).minus(A[0][1].times(A[1][0]));
+    }
+    if (A.length === 3) {
+      const a = A[0][0], b = A[0][1], c = A[0][2];
+      const d = A[1][0], e = A[1][1], f = A[1][2];
+      const g = A[2][0], h = A[2][1], i = A[2][2];
+      return a.times(e.times(i).minus(f.times(h)))
+        .minus(b.times(d.times(i).minus(f.times(g))))
+        .plus(c.times(d.times(h).minus(e.times(g))));
+    }
+    throw new Error('Dim ERROR');
+  },
+  inv(A) {
+    const d = this.det(A);
+    if (d.abs().lt('1e-24')) throw new Error('Math ERROR');
+    if (A.length === 2) {
+      return [
+        [A[1][1].div(d), A[0][1].neg().div(d)],
+        [A[1][0].neg().div(d), A[0][0].div(d)]
+      ];
+    }
+    if (A.length === 3) {
+      const [r0, r1, r2] = A;
+      const cof = [
+        [
+          r1[1].times(r2[2]).minus(r1[2].times(r2[1])),
+          r0[2].times(r2[1]).minus(r0[1].times(r2[2])),
+          r0[1].times(r1[2]).minus(r0[2].times(r1[1]))
+        ],
+        [
+          r1[2].times(r2[0]).minus(r1[0].times(r2[2])),
+          r0[0].times(r2[2]).minus(r0[2].times(r2[0])),
+          r0[2].times(r1[0]).minus(r0[0].times(r1[2]))
+        ],
+        [
+          r1[0].times(r2[1]).minus(r1[1].times(r2[0])),
+          r0[1].times(r2[0]).minus(r0[0].times(r2[1])),
+          r0[0].times(r1[1]).minus(r0[1].times(r1[0]))
+        ]
+      ];
+      return cof.map(row => row.map(v => v.div(d)));
+    }
+    throw new Error('Dim ERROR');
+  }
+};
+
+// 向量点积与叉积
+const VectorOps = {
+  dot(u, v) {
+    if (u.length !== v.length) throw new Error('Dim ERROR');
+    return u.reduce((acc, val, idx) => acc.plus(val.times(v[idx])), new Decimal(0));
+  },
+  cross(u, v) {
+    if (u.length !== 3 || v.length !== 3) throw new Error('Dim ERROR');
+    return [
+      u[1].times(v[2]).minus(u[2].times(v[1])),
+      u[2].times(v[0]).minus(u[0].times(v[2])),
+      u[0].times(v[1]).minus(u[1].times(v[0]))
+    ];
+  }
+};
+
+// ============================================================================
+// 8. UI 渲染与交互控制器
+// ============================================================================
+const dom = {
+  indShift: document.getElementById('ind-shift'),
+  indAlpha: document.getElementById('ind-alpha'),
+  indHyp: document.getElementById('ind-hyp'),
+  indSto: document.getElementById('ind-sto'),
+  indM: document.getElementById('ind-m'),
+  indAngle: document.getElementById('ind-angle'),
+  indFormat: document.getElementById('ind-format'),
+  indMode: document.getElementById('ind-mode'),
+  inputDisplay: document.getElementById('lcd-input-display'),
+  inputScroll: document.getElementById('lcd-input-scroll'),
+  outputDisplay: document.getElementById('lcd-output-display'),
+  resultTag: document.getElementById('lcd-result-tag'),
+  overlayPanel: document.getElementById('lcd-overlay-panel')
+};
+
+function updateIndicators() {
+  dom.indShift.style.opacity = CalcState.shift ? '1' : '0.15';
+  dom.indAlpha.style.opacity = CalcState.alpha ? '1' : '0.15';
+  dom.indHyp.style.opacity = CalcState.hyp ? '1' : '0.15';
+  dom.indSto.style.opacity = (CalcState.sto || CalcState.rcl) ? '1' : '0.15';
+  dom.indSto.textContent = CalcState.rcl ? 'RCL' : 'STO';
+  dom.indM.style.opacity = !CalcState.vars.M.isZero() ? '1' : '0.15';
+
+  dom.indAngle.textContent = CalcState.angleUnit;
+  dom.indFormat.textContent = CalcState.mode === 'BASE'
+    ? (CalcState.baseRadix === 10 ? 'DEC' : CalcState.baseRadix === 16 ? 'HEX' : CalcState.baseRadix === 2 ? 'BIN' : 'OCT')
+    : CalcState.formatMode;
+  dom.indMode.textContent = CalcState.mode;
+}
+
+function renderInputBuffer() {
+  if (CalcState.isOff) {
+    dom.inputDisplay.innerHTML = '';
+    dom.outputDisplay.textContent = '';
+    dom.resultTag.textContent = '';
+    return;
+  }
+
+  const before = CalcState.tokens.slice(0, CalcState.cursor).join('');
+  const after = CalcState.tokens.slice(CalcState.cursor).join('');
+  const cursorClass = CalcState.insMode ? 'lcd-cursor lcd-cursor-ins' : 'lcd-cursor';
+
+  dom.inputDisplay.innerHTML = `${escapeHtml(before)}<span class="${cursorClass}"></span>${escapeHtml(after)}`;
+
+  // 自动滚动使光标始终可见
+  requestAnimationFrame(() => {
+    const cursorEl = dom.inputDisplay.querySelector('.lcd-cursor');
+    if (cursorEl) {
+      cursorEl.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    }
+  });
+}
+
+function escapeHtml(str) {
+  return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+function insertTokens(newToks) {
+  const arr = Array.isArray(newToks) ? newToks : [newToks];
+  if (CalcState.insMode && CalcState.cursor < CalcState.tokens.length) {
+    CalcState.tokens.splice(CalcState.cursor, 1, ...arr);
+  } else {
+    CalcState.tokens.splice(CalcState.cursor, 0, ...arr);
+  }
+  CalcState.cursor += arr.length;
+  renderInputBuffer();
+}
+
+function clearModifiers() {
+  CalcState.shift = false;
+  CalcState.alpha = false;
+  CalcState.hyp = false;
+  CalcState.sto = false;
+  CalcState.rcl = false;
+  updateIndicators();
+}
+
+// ============================================================================
+// 9. 多功能弹窗界面 (MODE / SETUP / OPTN / EQN / MATRIX / VECTOR / BASE-N)
+// ============================================================================
+function showOverlay(htmlContent) {
+  CalcState.overlayOpen = true;
+  dom.overlayPanel.innerHTML = htmlContent;
+  dom.overlayPanel.classList.remove('hidden');
+}
+
+function hideOverlay() {
+  CalcState.overlayOpen = false;
+  dom.overlayPanel.classList.add('hidden');
+  dom.overlayPanel.innerHTML = '';
+}
+
+function openModeMenu() {
+  showOverlay(`
+    <div class="font-bold border-b border-[#111812]/30 pb-0.5 flex justify-between">
+      <span>MODE SELECT</span><span class="text-[9px]">[AC] Exit</span>
+    </div>
+    <div class="grid grid-cols-2 gap-x-2 gap-y-0.5 font-semibold text-[10.5px] py-0.5">
+      <button onclick="selectMode('COMP')" class="text-left hover:bg-[#111812]/15 px-1 rounded">1: COMP (常规)</button>
+      <button onclick="selectMode('CMPLX')" class="text-left hover:bg-[#111812]/15 px-1 rounded">2: CMPLX (复数)</button>
+      <button onclick="selectMode('BASE')" class="text-left hover:bg-[#111812]/15 px-1 rounded">3: BASE-N (进制)</button>
+      <button onclick="selectMode('MATRIX')" class="text-left hover:bg-[#111812]/15 px-1 rounded">4: MATRIX (矩阵)</button>
+      <button onclick="selectMode('VECTOR')" class="text-left hover:bg-[#111812]/15 px-1 rounded">5: VECTOR (向量)</button>
+      <button onclick="selectMode('EQN')" class="text-left hover:bg-[#111812]/15 px-1 rounded">6: EQN (方程组)</button>
+    </div>
+  `);
+}
+
+function openSetupMenu() {
+  showOverlay(`
+    <div class="font-bold border-b border-[#111812]/30 pb-0.5 flex justify-between">
+      <span>SETUP (角度与格式)</span><span class="text-[9px]">[AC] Exit</span>
+    </div>
+    <div class="grid grid-cols-2 gap-x-2 gap-y-0.5 font-semibold text-[10.5px] py-0.5">
+      <button onclick="setAngleUnit('DEG')" class="text-left hover:bg-[#111812]/15 px-1 rounded">1: Deg (角度制)</button>
+      <button onclick="setAngleUnit('RAD')" class="text-left hover:bg-[#111812]/15 px-1 rounded">2: Rad (弧度制)</button>
+      <button onclick="setAngleUnit('GRAD')" class="text-left hover:bg-[#111812]/15 px-1 rounded">3: Gra (百分度)</button>
+      <button onclick="toggleFormatMode()" class="text-left hover:bg-[#111812]/15 px-1 rounded">4: MathIO / LineIO</button>
+    </div>
+  `);
+}
+
+window.selectMode = function(m) {
+  CalcState.mode = m;
+  CalcState.tokens = [];
+  CalcState.cursor = 0;
+  CalcState.displayMode = 'EXACT';
+  hideOverlay();
+  updateIndicators();
+  renderInputBuffer();
+  dom.outputDisplay.textContent = '0';
+  dom.resultTag.textContent = m;
+
+  if (m === 'EQN') openEqnMenu();
+  else if (m === 'MATRIX') openMatrixMenu();
+  else if (m === 'VECTOR') openVectorMenu();
+  else if (m === 'BASE') openBaseMenu();
+};
+
+window.setAngleUnit = function(u) {
+  CalcState.angleUnit = u;
+  hideOverlay();
+  updateIndicators();
+};
+
+window.toggleFormatMode = function() {
+  CalcState.formatMode = CalcState.formatMode === 'MATH' ? 'LINE' : 'MATH';
+  hideOverlay();
+  updateIndicators();
+};
+
+// OPTN 上下文功能菜单
+function openOptnMenu() {
+  if (CalcState.mode === 'CMPLX') {
+    showOverlay(`
+      <div class="font-bold border-b border-[#111812]/30 pb-0.5 flex justify-between">
+        <span>CMPLX OPTION</span><span class="text-[9px]">[AC] Exit</span>
+      </div>
+      <div class="grid grid-cols-2 gap-1 font-semibold text-[10.5px] py-0.5">
+        <button onclick="insertOptnFunc('Arg(')" class="text-left hover:bg-[#111812]/15 px-1 rounded">1: Arg( (辐角)</button>
+        <button onclick="insertOptnFunc('Conjg(')" class="text-left hover:bg-[#111812]/15 px-1 rounded">2: Conjg( (共轭)</button>
+        <button onclick="insertOptnFunc('ReP(')" class="text-left hover:bg-[#111812]/15 px-1 rounded">3: ReP( (实部)</button>
+        <button onclick="insertOptnFunc('ImP(')" class="text-left hover:bg-[#111812]/15 px-1 rounded">4: ImP( (虚部)</button>
+      </div>
+    `);
+  } else if (CalcState.mode === 'MATRIX') {
+    openMatrixMenu();
+  } else if (CalcState.mode === 'VECTOR') {
+    openVectorMenu();
+  } else if (CalcState.mode === 'BASE') {
+    openBaseMenu();
+  } else if (CalcState.mode === 'EQN') {
+    openEqnMenu();
+  } else {
+    showOverlay(`
+      <div class="font-bold border-b border-[#111812]/30 pb-0.5 flex justify-between">
+        <span>OPTN (高级函数与寄存器)</span><span class="text-[9px]">[AC] Exit</span>
+      </div>
+      <div class="grid grid-cols-2 gap-1 font-semibold text-[10px] py-0.5">
+        <button onclick="insertOptnFunc('sinh(')" class="text-left hover:bg-[#111812]/15 px-1 rounded">1: sinh( / cosh(</button>
+        <button onclick="insertOptnFunc('Abs(')" class="text-left hover:bg-[#111812]/15 px-1 rounded">2: Abs( (绝对值)</button>
+        <button onclick="showVarsStatus()" class="text-left hover:bg-[#111812]/15 px-1 rounded">3: 查看变量 A-Y,M</button>
+        <button onclick="openEqnMenu()" class="text-left hover:bg-[#111812]/15 px-1 rounded">4: 方程求解器 EQN</button>
+      </div>
+    `);
+  }
+}
+
+window.insertOptnFunc = function(fn) {
+  hideOverlay();
+  insertTokens(fn);
+};
+
+window.showVarsStatus = function() {
+  const v = CalcState.vars;
+  const fmt = (d) => d.toSignificantDigits(6).toString();
+  showOverlay(`
+    <div class="font-bold border-b border-[#111812]/30 pb-0.5 flex justify-between">
+      <span>MEMORY REGISTERS</span><span class="text-[9px]">[AC] Exit</span>
+    </div>
+    <div class="grid grid-cols-3 gap-x-2 text-[9.5px] font-mono py-0.5">
+      <div>A=${fmt(v.A)}</div><div>B=${fmt(v.B)}</div><div>C=${fmt(v.C)}</div>
+      <div>D=${fmt(v.D)}</div><div>E=${fmt(v.E)}</div><div>F=${fmt(v.F)}</div>
+      <div>X=${fmt(v.X)}</div><div>Y=${fmt(v.Y)}</div><div>M=${fmt(v.M)}</div>
+    </div>
+  `);
+};
+
+// ============================================================================
+// 10. EQN / MATRIX / VECTOR / BASE-N 交互子界面实现
+// ============================================================================
+
+// 10.1 EQN 方程求解器
+window.openEqnMenu = function() {
+  showOverlay(`
+    <div class="font-bold border-b border-[#111812]/30 pb-0.5 flex justify-between">
+      <span>EQN 方程求解</span><span class="text-[9px]">[AC] Exit</span>
+    </div>
+    <div class="grid grid-cols-1 gap-0.5 font-semibold text-[10px] py-0.5">
+      <button onclick="renderLinearEqnForm(2)" class="text-left hover:bg-[#111812]/15 px-1 rounded">1: 二元一次方程组 (anX + bnY = cn)</button>
+      <button onclick="renderLinearEqnForm(3)" class="text-left hover:bg-[#111812]/15 px-1 rounded">2: 三元一次方程组 (anX+bnY+cnZ = dn)</button>
+      <button onclick="renderPolyEqnForm(2)" class="text-left hover:bg-[#111812]/15 px-1 rounded">3: 一元二次方程 (aX² + bX + c = 0)</button>
+      <button onclick="renderPolyEqnForm(3)" class="text-left hover:bg-[#111812]/15 px-1 rounded">4: 一元三次方程 (aX³ + bX² + cX + d = 0)</button>
+    </div>
+  `);
+};
+
+window.renderLinearEqnForm = function(n) {
+  let rowsHtml = '';
+  for (let i = 0; i < n; i++) {
+    rowsHtml += `<div class="flex items-center gap-1 text-[9.5px]">
+      <span>${i + 1}:</span>
+      <input id="eq_a_${i}" type="number" step="any" value="${i === 0 ? 2 : 1}" class="w-10 bg-[#b3c0ae] border border-[#111812]/40 px-1 text-right font-bold" />X +
+      <input id="eq_b_${i}" type="number" step="any" value="${i === 1 ? 3 : 1}" class="w-10 bg-[#b3c0ae] border border-[#111812]/40 px-1 text-right font-bold" />Y
+      ${n === 3 ? `+ <input id="eq_c_${i}" type="number" step="any" value="${i === 2 ? 2 : 1}" class="w-9 bg-[#b3c0ae] border border-[#111812]/40 px-1 text-right font-bold" />Z` : ''}
+      = <input id="eq_d_${i}" type="number" step="any" value="${(i + 1) * 5}" class="w-10 bg-[#b3c0ae] border border-[#111812]/40 px-1 text-right font-bold" />
+    </div>`;
+  }
+  showOverlay(`
+    <div class="font-bold border-b border-[#111812]/30 flex justify-between text-[10px]">
+      <span>${n}元一次线性方程组</span>
+      <button onclick="execLinearSolve(${n})" class="bg-[#111812] text-[#c5d1c0] px-1.5 rounded">求解 =</button>
+    </div>
+    <div class="flex flex-col gap-1 py-0.5">${rowsHtml}</div>
+  `);
+};
+
+window.execLinearSolve = function(n) {
+  try {
+    const A = [], b = [];
+    for (let i = 0; i < n; i++) {
+      const row = [
+        document.getElementById(`eq_a_${i}`).value || '0',
+        document.getElementById(`eq_b_${i}`).value || '0'
+      ];
+      if (n === 3) row.push(document.getElementById(`eq_c_${i}`).value || '0');
+      A.push(row);
+      b.push(document.getElementById(`eq_d_${i}`).value || '0');
+    }
+    const res = solveLinearSystem(A, b);
+    if (res.error) {
+      dom.outputDisplay.textContent = res.error;
+      hideOverlay();
+      return;
+    }
+    const labels = ['X', 'Y', 'Z'];
+    const summary = res.roots.map((r, idx) => `${labels[idx]}=${formatDecimalCasio(r)}`).join(' ; ');
+    CalcState.vars.X = res.roots[0];
+    CalcState.vars.Y = res.roots[1];
+    hideOverlay();
+    dom.inputDisplay.textContent = `${n}元一次方程组解:`;
+    dom.outputDisplay.textContent = summary;
+  } catch (e) {
+    dom.outputDisplay.textContent = 'Syntax ERROR';
+    hideOverlay();
+  }
+};
+
+window.renderPolyEqnForm = function(deg) {
+  showOverlay(`
+    <div class="font-bold border-b border-[#111812]/30 flex justify-between text-[10px]">
+      <span>${deg === 2 ? 'aX² + bX + c = 0' : 'aX³ + bX² + cX + d = 0'}</span>
+      <button onclick="execPolySolve(${deg})" class="bg-[#111812] text-[#c5d1c0] px-1.5 rounded">求解 =</button>
+    </div>
+    <div class="flex items-center gap-1.5 py-2 text-[10px]">
+      <label>a=<input id="poly_a" type="number" step="any" value="1" class="w-11 bg-[#b3c0ae] border border-[#111812]/40 px-1 text-right font-bold" /></label>
+      <label>b=<input id="poly_b" type="number" step="any" value="-3" class="w-11 bg-[#b3c0ae] border border-[#111812]/40 px-1 text-right font-bold" /></label>
+      <label>c=<input id="poly_c" type="number" step="any" value="2" class="w-11 bg-[#b3c0ae] border border-[#111812]/40 px-1 text-right font-bold" /></label>
+      ${deg === 3 ? `<label>d=<input id="poly_d" type="number" step="any" value="0" class="w-11 bg-[#b3c0ae] border border-[#111812]/40 px-1 text-right font-bold" /></label>` : ''}
+    </div>
+  `);
+};
+
+window.execPolySolve = function(deg) {
+  try {
+    const a = document.getElementById('poly_a').value || '0';
+    const b = document.getElementById('poly_b').value || '0';
+    const c = document.getElementById('poly_c').value || '0';
+    if (deg === 2) {
+      const res = solveQuadratic(a, b, c);
+      if (res.error) { dom.outputDisplay.textContent = res.error; hideOverlay(); return; }
+      const s1 = formatResultOutput(res.x1).text;
+      const s2 = formatResultOutput(res.x2).text;
+      hideOverlay();
+      dom.inputDisplay.textContent = `二次方程根:`;
+      dom.outputDisplay.textContent = `X₁=${s1}, X₂=${s2}`;
+    } else {
+      const d = document.getElementById('poly_d').value || '0';
+      const res = solveCubic(a, b, c, d);
+      if (res.error) { dom.outputDisplay.textContent = res.error; hideOverlay(); return; }
+      const s1 = formatResultOutput(res.x1).text;
+      const s2 = formatResultOutput(res.x2).text;
+      const s3 = formatResultOutput(res.x3).text;
+      hideOverlay();
+      dom.inputDisplay.textContent = `三次方程根:`;
+      dom.outputDisplay.textContent = `X₁=${s1}; X₂=${s2}; X₃=${s3}`;
+    }
+  } catch (e) {
+    dom.outputDisplay.textContent = 'Math ERROR';
+    hideOverlay();
+  }
+};
+
+// 10.2 MATRIX 矩阵运算面板
+window.openMatrixMenu = function() {
+  showOverlay(`
+    <div class="font-bold border-b border-[#111812]/30 flex justify-between text-[10px]">
+      <span>MATRIX 矩阵运算 (2×2 / 3×3)</span><span class="text-[9px]">[AC] Exit</span>
+    </div>
+    <div class="grid grid-cols-3 gap-1 text-[9.5px] font-bold py-0.5">
+      <button onclick="editMatrix('MatA')" class="bg-[#111812]/10 px-1 py-0.5 rounded">编辑 MatA</button>
+      <button onclick="editMatrix('MatB')" class="bg-[#111812]/10 px-1 py-0.5 rounded">编辑 MatB</button>
+      <button onclick="editMatrix('MatC')" class="bg-[#111812]/10 px-1 py-0.5 rounded">编辑 MatC</button>
+      <button onclick="runMatOp('ADD')" class="bg-[#111812] text-[#c5d1c0] px-1 py-0.5 rounded">MatA + MatB</button>
+      <button onclick="runMatOp('MUL')" class="bg-[#111812] text-[#c5d1c0] px-1 py-0.5 rounded">MatA × MatB</button>
+      <button onclick="runMatOp('DET')" class="bg-[#111812] text-[#c5d1c0] px-1 py-0.5 rounded">Det(MatA)</button>
+      <button onclick="runMatOp('INV')" class="bg-[#111812] text-[#c5d1c0] px-1 py-0.5 rounded">MatA⁻¹ (逆)</button>
+      <button onclick="runMatOp('TRN')" class="bg-[#111812] text-[#c5d1c0] px-1 py-0.5 rounded">Trn(MatA)</button>
+      <button onclick="runMatOp('DET_C')" class="bg-[#111812] text-[#c5d1c0] px-1 py-0.5 rounded">Det(MatC)</button>
+    </div>
+  `);
+};
+
+window.editMatrix = function(name) {
+  const mat = CalcState.matrices[name];
+  const dim = mat.length;
+  let gridHtml = '';
+  for (let i = 0; i < dim; i++) {
+    gridHtml += `<div class="flex gap-1 justify-center">`;
+    for (let j = 0; j < dim; j++) {
+      gridHtml += `<input id="mat_${i}_${j}" type="number" step="any" value="${mat[i][j].toString()}" class="w-12 bg-[#b3c0ae] border border-[#111812]/50 text-center font-bold text-[10px]" />`;
+    }
+    gridHtml += `</div>`;
+  }
+  showOverlay(`
+    <div class="font-bold border-b border-[#111812]/30 flex justify-between text-[10px]">
+      <span>${name} (${dim}×${dim})</span>
+      <div class="flex gap-1">
+        <button onclick="resizeMatrix('${name}', ${dim === 2 ? 3 : 2})" class="border border-[#111812] px-1 rounded text-[9px]">切换${dim === 2 ? '3×3' : '2×2'}</button>
+        <button onclick="saveMatrix('${name}', ${dim})" class="bg-[#111812] text-[#c5d1c0] px-1.5 rounded">保存</button>
+      </div>
+    </div>
+    <div class="flex flex-col gap-1 py-1">${gridHtml}</div>
+  `);
+};
+
+window.resizeMatrix = function(name, newDim) {
+  CalcState.matrices[name] = Array.from({ length: newDim }, (_, i) =>
+    Array.from({ length: newDim }, (_, j) => new Decimal(i === j ? 1 : 0))
+  );
+  editMatrix(name);
+};
+
+window.saveMatrix = function(name, dim) {
+  const newMat = [];
+  for (let i = 0; i < dim; i++) {
+    const row = [];
+    for (let j = 0; j < dim; j++) {
+      row.push(new Decimal(document.getElementById(`mat_${i}_${j}`).value || '0'));
+    }
+    newMat.push(row);
+  }
+  CalcState.matrices[name] = newMat;
+  openMatrixMenu();
+};
+
+window.runMatOp = function(op) {
+  try {
+    const A = CalcState.matrices.MatA;
+    const B = CalcState.matrices.MatB;
+    const C = CalcState.matrices.MatC;
+    hideOverlay();
+    if (op === 'DET') {
+      const d = MatrixOps.det(A);
+      dom.inputDisplay.textContent = 'Det(MatA)';
+      dom.outputDisplay.textContent = formatDecimalCasio(d);
+    } else if (op === 'DET_C') {
+      const d = MatrixOps.det(C);
+      dom.inputDisplay.textContent = 'Det(MatC)';
+      dom.outputDisplay.textContent = formatDecimalCasio(d);
+    } else {
+      let resMat;
+      if (op === 'ADD') { resMat = MatrixOps.add(A, B); dom.inputDisplay.textContent = 'MatA + MatB'; }
+      if (op === 'MUL') { resMat = MatrixOps.mul(A, B); dom.inputDisplay.textContent = 'MatA × MatB'; }
+      if (op === 'INV') { resMat = MatrixOps.inv(A); dom.inputDisplay.textContent = 'MatA⁻¹'; }
+      if (op === 'TRN') { resMat = MatrixOps.trn(A); dom.inputDisplay.textContent = 'Trn(MatA)'; }
+      const formatted = resMat.map(r => '[' + r.map(v => formatDecimalCasio(v)).join(',') + ']').join(' ');
+      dom.outputDisplay.textContent = formatted;
+    }
+  } catch (e) {
+    dom.outputDisplay.textContent = e.message || 'Dim ERROR';
+  }
+};
+
+// 10.3 VECTOR 向量运算面板
+window.openVectorMenu = function() {
+  const vA = CalcState.vectors.VctA;
+  const vB = CalcState.vectors.VctB;
+  showOverlay(`
+    <div class="font-bold border-b border-[#111812]/30 flex justify-between text-[10px]">
+      <span>VECTOR 3D向量 (VctA / VctB)</span><span class="text-[9px]">[AC] Exit</span>
+    </div>
+    <div class="flex flex-col gap-1 py-0.5 text-[9.5px]">
+      <div class="flex items-center gap-1">
+        <span class="font-bold w-9">VctA:</span>
+        <input id="va0" type="number" value="${vA[0]}" class="w-11 bg-[#b3c0ae] border border-[#111812]/40 text-center font-bold" />
+        <input id="va1" type="number" value="${vA[1]}" class="w-11 bg-[#b3c0ae] border border-[#111812]/40 text-center font-bold" />
+        <input id="va2" type="number" value="${vA[2]}" class="w-11 bg-[#b3c0ae] border border-[#111812]/40 text-center font-bold" />
+      </div>
+      <div class="flex items-center gap-1">
+        <span class="font-bold w-9">VctB:</span>
+        <input id="vb0" type="number" value="${vB[0]}" class="w-11 bg-[#b3c0ae] border border-[#111812]/40 text-center font-bold" />
+        <input id="vb1" type="number" value="${vB[1]}" class="w-11 bg-[#b3c0ae] border border-[#111812]/40 text-center font-bold" />
+        <input id="vb2" type="number" value="${vB[2]}" class="w-11 bg-[#b3c0ae] border border-[#111812]/40 text-center font-bold" />
+      </div>
+      <div class="grid grid-cols-3 gap-1 pt-0.5 font-bold">
+        <button onclick="execVectorOp('DOT')" class="bg-[#111812] text-[#c5d1c0] py-0.5 rounded">VctA • VctB</button>
+        <button onclick="execVectorOp('CROSS')" class="bg-[#111812] text-[#c5d1c0] py-0.5 rounded">VctA × VctB</button>
+        <button onclick="execVectorOp('ABS')" class="bg-[#111812] text-[#c5d1c0] py-0.5 rounded">Abs(VctA)</button>
+      </div>
+    </div>
+  `);
+};
+
+window.execVectorOp = function(op) {
+  const vA = [0, 1, 2].map(i => new Decimal(document.getElementById(`va${i}`).value || '0'));
+  const vB = [0, 1, 2].map(i => new Decimal(document.getElementById(`vb${i}`).value || '0'));
+  CalcState.vectors.VctA = vA;
+  CalcState.vectors.VctB = vB;
+  hideOverlay();
+  if (op === 'DOT') {
+    const res = VectorOps.dot(vA, vB);
+    dom.inputDisplay.textContent = 'VctA • VctB';
+    dom.outputDisplay.textContent = formatDecimalCasio(res);
+  } else if (op === 'CROSS') {
+    const res = VectorOps.cross(vA, vB);
+    dom.inputDisplay.textContent = 'VctA × VctB';
+    dom.outputDisplay.textContent = `[${res.map(v => formatDecimalCasio(v)).join(', ')}]`;
+  } else if (op === 'ABS') {
+    const norm = vA[0].pow(2).plus(vA[1].pow(2)).plus(vA[2].pow(2)).sqrt();
+    dom.inputDisplay.textContent = 'Abs(VctA)';
+    dom.outputDisplay.textContent = formatDecimalCasio(norm);
+  }
+};
+
+// 10.4 BASE-N 进制实时转换与逻辑运算面板
+window.openBaseMenu = function() {
+  showOverlay(`
+    <div class="font-bold border-b border-[#111812]/30 flex justify-between text-[10px]">
+      <span>BASE-N 实时进制转换 (32位有符号整数)</span><span class="text-[9px]">[AC] Exit</span>
+    </div>
+    <div class="flex flex-col gap-1 py-0.5 text-[9.5px] font-mono">
+      <div class="flex items-center justify-between">
+        <span class="font-bold w-8">DEC:</span>
+        <input id="base_dec" oninput="syncBaseInputs(10)" value="255" class="flex-1 bg-[#b3c0ae] border border-[#111812]/40 px-1 font-bold" />
+      </div>
+      <div class="flex items-center justify-between">
+        <span class="font-bold w-8">HEX:</span>
+        <input id="base_hex" oninput="syncBaseInputs(16)" value="FF" class="flex-1 bg-[#b3c0ae] border border-[#111812]/40 px-1 font-bold uppercase" />
+      </div>
+      <div class="flex items-center justify-between">
+        <span class="font-bold w-8">BIN:</span>
+        <input id="base_bin" oninput="syncBaseInputs(2)" value="11111111" class="flex-1 bg-[#b3c0ae] border border-[#111812]/40 px-1 font-bold" />
+      </div>
+      <div class="flex items-center justify-between">
+        <span class="font-bold w-8">OCT:</span>
+        <input id="base_oct" oninput="syncBaseInputs(8)" value="377" class="flex-1 bg-[#b3c0ae] border border-[#111812]/40 px-1 font-bold" />
+      </div>
+    </div>
+  `);
+};
+
+window.syncBaseInputs = function(srcRadix) {
+  try {
+    const map = { 10: 'base_dec', 16: 'base_hex', 2: 'base_bin', 8: 'base_oct' };
+    const raw = document.getElementById(map[srcRadix]).value.trim();
+    if (!raw) return;
+    const val = parseInt(raw, srcRadix);
+    if (isNaN(val)) return;
+    const int32 = val | 0;
+    if (srcRadix !== 10) document.getElementById('base_dec').value = int32.toString(10);
+    if (srcRadix !== 16) document.getElementById('base_hex').value = (int32 >>> 0).toString(16).toUpperCase();
+    if (srcRadix !== 2) document.getElementById('base_bin').value = (int32 >>> 0).toString(2);
+    if (srcRadix !== 8) document.getElementById('base_oct').value = (int32 >>> 0).toString(8);
+    dom.outputDisplay.textContent = int32.toString(10);
+  } catch (e) {
+    // 忽略输入过程中的局部非法字符
+  }
+};
+
+// ============================================================================
+// 11. 物理按键映射与总调度中心
+// ============================================================================
+function handleKeyPress(key) {
+  // 轻微触感震动反馈 (移动端支持)
+  if (navigator.vibrate) navigator.vibrate(12);
+
+  if (key === 'ON') {
+    CalcState.isOff = false;
+    CalcState.tokens = [];
+    CalcState.cursor = 0;
+    CalcState.displayMode = 'EXACT';
+    CalcState.engShift = 0;
+    hideOverlay();
+    clearModifiers();
+    renderInputBuffer();
+    dom.outputDisplay.textContent = '0';
+    dom.resultTag.textContent = '';
+    return;
+  }
+
+  if (CalcState.isOff) return;
+
+  // 若弹出面板打开，按 AC 关闭面板
+  if (CalcState.overlayOpen && key === 'AC') {
+    hideOverlay();
+    return;
+  }
+
+  // 控制修饰键：SHIFT / ALPHA / HYP / STO
+  if (key === 'SHIFT') {
+    CalcState.shift = !CalcState.shift;
+    CalcState.alpha = false;
+    updateIndicators();
+    return;
+  }
+  if (key === 'ALPHA') {
+    CalcState.alpha = !CalcState.alpha;
+    CalcState.shift = false;
+    updateIndicators();
+    return;
+  }
+  if (key === 'HYP') {
+    if (CalcState.alpha) {
+      insertTokens('C');
+      clearModifiers();
+      return;
+    }
+    if (CalcState.shift) {
+      insertTokens('Abs(');
+      clearModifiers();
+      return;
+    }
+    CalcState.hyp = !CalcState.hyp;
+    updateIndicators();
+    return;
+  }
+  if (key === 'STO') {
+    if (CalcState.shift) {
+      CalcState.rcl = !CalcState.rcl;
+      CalcState.sto = false;
+    } else {
+      CalcState.sto = !CalcState.sto;
+      CalcState.rcl = false;
+    }
+    CalcState.shift = false;
+    CalcState.alpha = false;
+    updateIndicators();
+    return;
+  }
+
+  // 处理变量存储 (STO + 字母键) 与 变量读取 (RCL + 字母键)
+  const varKeyMap = {
+    'NEG': 'A', 'DMS': 'B', 'HYP': 'C',
+    'SIN': 'D', 'COS': 'E', 'TAN': 'F',
+    'RPAREN': 'X', 'SD': 'Y', 'MPLUS': 'M'
+  };
+  if ((CalcState.sto || CalcState.rcl) && varKeyMap[key]) {
+    const vName = varKeyMap[key];
+    if (CalcState.sto) {
+      // 先计算当前表达式或直接存入 lastResult
+      if (CalcState.tokens.length > 0) executeEquals();
+      CalcState.vars[vName] = CalcState.lastResult;
+      dom.inputDisplay.textContent = `Ans → ${vName}`;
+      dom.outputDisplay.textContent = formatDecimalCasio(CalcState.vars[vName]);
+    } else if (CalcState.rcl) {
+      insertTokens(vName);
+    }
+    clearModifiers();
+    return;
+  }
+
+  // 导航与光标控制键
+  if (key === 'LEFT') {
+    if (CalcState.cursor > 0) CalcState.cursor--;
+    renderInputBuffer();
+    return;
+  }
+  if (key === 'RIGHT') {
+    if (CalcState.cursor < CalcState.tokens.length) CalcState.cursor++;
+    renderInputBuffer();
+    return;
+  }
+  if (key === 'UP') {
+    // 历史算式向上回溯 (Replay)
+    if (CalcState.history.length > 0) {
+      if (CalcState.historyIndex < CalcState.history.length - 1) {
+        CalcState.historyIndex++;
+      }
+      const item = CalcState.history[CalcState.history.length - 1 - CalcState.historyIndex];
+      CalcState.tokens = [...item.tokens];
+      CalcState.cursor = CalcState.tokens.length;
+      renderInputBuffer();
+      dom.outputDisplay.textContent = item.output;
+    }
+    return;
+  }
+  if (key === 'DOWN') {
+    if (CalcState.historyIndex > 0) {
+      CalcState.historyIndex--;
+      const item = CalcState.history[CalcState.history.length - 1 - CalcState.historyIndex];
+      CalcState.tokens = [...item.tokens];
+      CalcState.cursor = CalcState.tokens.length;
+      renderInputBuffer();
+      dom.outputDisplay.textContent = item.output;
+    } else if (CalcState.historyIndex === 0) {
+      CalcState.historyIndex = -1;
+      CalcState.tokens = [];
+      CalcState.cursor = 0;
+      renderInputBuffer();
+    }
+    return;
+  }
+
+  // MODE / SETUP
+  if (key === 'MODE') {
+    const wasShift = CalcState.shift;
+    clearModifiers();
+    if (wasShift) openSetupMenu();
+    else openModeMenu();
+    return;
+  }
+
+  // OPTN
+  if (key === 'OPTN') {
+    clearModifiers();
+    openOptnMenu();
+    return;
+  }
+
+  // DEL (INS) & AC (OFF)
+  if (key === 'DEL') {
+    if (CalcState.shift) {
+      CalcState.insMode = !CalcState.insMode;
+      clearModifiers();
+      renderInputBuffer();
+      return;
+    }
+    if (CalcState.cursor > 0) {
+      CalcState.tokens.splice(CalcState.cursor - 1, 1);
+      CalcState.cursor--;
+      renderInputBuffer();
+    }
+    return;
+  }
+
+  if (key === 'AC') {
+    if (CalcState.shift) {
+      CalcState.isOff = true;
+      clearModifiers();
+      renderInputBuffer();
+      return;
+    }
+    CalcState.tokens = [];
+    CalcState.cursor = 0;
+    CalcState.historyIndex = -1;
+    clearModifiers();
+    renderInputBuffer();
+    dom.outputDisplay.textContent = '0';
+    dom.resultTag.textContent = '';
+    return;
+  }
+
+  // S<=>D 分数/符号与小数切换
+  if (key === 'SD') {
+    if (CalcState.alpha) {
+      insertTokens('Y');
+      clearModifiers();
+      return;
+    }
+    CalcState.displayMode = CalcState.displayMode === 'EXACT' ? 'DECIMAL' : 'EXACT';
+    CalcState.engShift = 0;
+    if (CalcState.lastResultRaw) {
+      const formatted = formatResultOutput(CalcState.lastResultRaw);
+      dom.outputDisplay.textContent = formatted.text;
+      dom.resultTag.textContent = formatted.tag;
+    }
+    clearModifiers();
+    return;
+  }
+
+  // ENG 工程计数法步进
+  if (key === 'ENG') {
+    if (CalcState.alpha) {
+      insertTokens('i');
+      clearModifiers();
+      return;
+    }
+    if (CalcState.lastResultRaw && CalcState.lastResultRaw.isReal) {
+      if (CalcState.displayMode !== 'ENG') {
+        CalcState.displayMode = 'ENG';
+        CalcState.engShift = 0;
+      } else {
+        CalcState.engShift += CalcState.shift ? -1 : 1;
+      }
+      const formatted = formatResultOutput(CalcState.lastResultRaw);
+      dom.outputDisplay.textContent = formatted.text;
+      dom.resultTag.textContent = formatted.tag;
+    }
+    clearModifiers();
+    return;
+  }
+
+  // M+ / M- / M
+  if (key === 'MPLUS') {
+    if (CalcState.alpha) {
+      insertTokens('M');
+      clearModifiers();
+      return;
+    }
+    if (CalcState.tokens.length > 0) executeEquals();
+    if (CalcState.shift) {
+      CalcState.vars.M = CalcState.vars.M.minus(CalcState.lastResult);
+    } else {
+      CalcState.vars.M = CalcState.vars.M.plus(CalcState.lastResult);
+    }
+    clearModifiers();
+    return;
+  }
+
+  // CALC (SOLVE 牛顿求根)
+  if (key === 'CALC') {
+    if (CalcState.alpha) {
+      insertTokens('=');
+      clearModifiers();
+      return;
+    }
+    if (CalcState.shift) {
+      // SOLVE 求解当前含 X 的方程
+      executeSolve();
+      clearModifiers();
+      return;
+    }
+    // 常规 CALC 赋值计算
+    executeEquals();
+    clearModifiers();
+    return;
+  }
+
+  // 等号 = 执行求值
+  if (key === 'EXE') {
+    executeEquals();
+    clearModifiers();
+    return;
+  }
+
+  // 其余按键映射至表达式 Token
+  const tok = resolveKeyToken(key);
+  if (tok !== null) {
+    insertTokens(tok);
+    clearModifiers();
+  }
+}
+
+// 解析组合按键为对应的表达式 Token
+function resolveKeyToken(key) {
+  const s = CalcState.shift;
+  const a = CalcState.alpha;
+  const h = CalcState.hyp;
+
+  switch (key) {
+    // 数字与小数点
+    case '0': return s ? 'Rnd(' : '0';
+    case '1': return '1';
+    case '2': return '2';
+    case '3': return '3';
+    case '4': return '4';
+    case '5': return '5';
+    case '6': return '6';
+    case '7': return '7';
+    case '8': return '8';
+    case '9': return '9';
+    case 'DOT': return a ? 'RanInt(' : '.';
+    case 'EXP10': return s ? 'π' : (a ? 'e' : '×10^');
+    case 'ANS': return a ? 'Rand' : 'Ans';
+
+    // 基础运算符
+    case 'ADD': return s ? 'Pol(' : '+';
+    case 'SUB': return s ? 'Rec(' : '−';
+    case 'MUL': return s ? 'nPr' : '×';
+    case 'DIV': return s ? 'nCr' : '÷';
+
+    // 第1行功能键
+    case 'INT': return s ? 'd/dx(' : (a ? ',' : '∫(');
+    case 'VAR_X': return s ? 'Abs(' : 'X';
+    case 'LOGAB': return s ? ['10', '^', '('] : ['logab', '('];
+    case 'INV': return s ? '!' : '⁻¹';
+
+    // 第2行功能键
+    case 'FRAC': return '÷';
+    case 'SQRT': return s ? '³√(' : '√(';
+    case 'SQR': return s ? '³' : '²';
+    case 'POW': return s ? 'xroot(' : '^';
+    case 'LOG': return s ? ['10', '^'] : 'log(';
+    case 'LN': return s ? ['e', '^'] : (a ? 'e' : 'ln(');
+
+    // 第3行功能键
+    case 'NEG': return a ? 'A' : '(-)';
+    case 'DMS': return a ? 'B' : '°';
+    case 'SIN':
+      if (a) return 'D';
+      if (h) return s ? 'sinh⁻¹(' : 'sinh(';
+      return s ? 'sin⁻¹(' : 'sin(';
+    case 'COS':
+      if (a) return 'E';
+      if (h) return s ? 'cosh⁻¹(' : 'cosh(';
+      return s ? 'cos⁻¹(' : 'cos(';
+    case 'TAN':
+      if (a) return 'F';
+      if (h) return s ? 'tanh⁻¹(' : 'tanh(';
+      return s ? 'tan⁻¹(' : 'tan(';
+
+    // 第4行功能键
+    case 'LPAREN': return s ? '%' : '(';
+    case 'RPAREN': return s ? ',' : (a ? 'X' : ')');
+
+    default: return null;
+  }
+}
+
+// 执行常规求值
+function executeEquals() {
+  if (CalcState.tokens.length === 0) return;
+  try {
+    const resComplex = evaluateExpression(CalcState.tokens);
+    CalcState.lastResultRaw = resComplex;
+    CalcState.lastResult = resComplex.re;
+    CalcState.lastComplex = {
+      re: resComplex.re,
+      im: resComplex.im,
+      isComplex: !resComplex.isReal
+    };
+    CalcState.vars.Ans = resComplex.re;
+    CalcState.displayMode = CalcState.shift ? 'DECIMAL' : 'EXACT';
+    CalcState.engShift = 0;
+
+    const formatted = formatResultOutput(resComplex);
+    dom.outputDisplay.textContent = formatted.text;
+    dom.resultTag.textContent = formatted.tag;
+
+    // 存入历史记录
+    CalcState.history.push({
+      tokens: [...CalcState.tokens],
+      output: formatted.text
+    });
+    if (CalcState.history.length > 30) CalcState.history.shift();
+    CalcState.historyIndex = -1;
+  } catch (err) {
+    dom.outputDisplay.textContent = err.message || 'Syntax ERROR';
+    dom.resultTag.textContent = 'ERR';
+  }
+}
+
+// 执行牛顿法 SOLVE 求根
+function executeSolve() {
+  if (CalcState.tokens.length === 0) return;
+  try {
+    const f = (xDec) => {
+      const res = evaluateExpression(CalcState.tokens, { X: xDec, x: xDec });
+      return res.re;
+    };
+    // 以当前 X 寄存器的值作为初始猜测值
+    const root = newtonSolve(f, CalcState.vars.X);
+    CalcState.vars.X = root;
+    CalcState.lastResult = root;
+    CalcState.lastResultRaw = new ComplexNum(root, 0);
+    CalcState.vars.Ans = root;
+    CalcState.displayMode = 'DECIMAL';
+
+    const rootStr = formatDecimalCasio(root);
+    dom.outputDisplay.textContent = `X = ${rootStr}`;
+    dom.resultTag.textContent = 'SOLVE';
+  } catch (err) {
+    dom.outputDisplay.textContent = err.message || 'Can\'t Solve';
+    dom.resultTag.textContent = 'ERR';
+  }
+}
+
+// ============================================================================
+// 12. 绑定事件监听 (触控优先 + 键盘快捷键支持)
+// ============================================================================
+document.querySelectorAll('[data-key]').forEach(btn => {
+  // 使用 pointerdown 实现零延迟触控响应
+  btn.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    const key = btn.getAttribute('data-key');
+    btn.classList.add('pressed');
+    handleKeyPress(key);
+  });
+
+  const release = () => btn.classList.remove('pressed');
+  btn.addEventListener('pointerup', release);
+  btn.addEventListener('pointerleave', release);
+  btn.addEventListener('pointercancel', release);
+});
+
+// 点击顶部角度制指示器快速循环切换 DEG -> RAD -> GRAD
+dom.indAngle.addEventListener('click', () => {
+  const order = ['DEG', 'RAD', 'GRAD'];
+  CalcState.angleUnit = order[(order.indexOf(CalcState.angleUnit) + 1) % 3];
+  updateIndicators();
+});
+
+// 支持实体键盘输入（方便PC端测试或外接键盘）
+window.addEventListener('keydown', (e) => {
+  if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
+  const keyMap = {
+    '0': '0', '1': '1', '2': '2', '3': '3', '4': '4',
+    '5': '5', '6': '6', '7': '7', '8': '8', '9': '9',
+    '.': 'DOT', '+': 'ADD', '-': 'SUB', '*': 'MUL', '/': 'DIV',
+    '(': 'LPAREN', ')': 'RPAREN', '^': 'POW',
+    'Enter': 'EXE', '=': 'EXE',
+    'Backspace': 'DEL', 'Escape': 'AC',
+    'ArrowLeft': 'LEFT', 'ArrowRight': 'RIGHT',
+    'ArrowUp': 'UP', 'ArrowDown': 'DOWN'
+  };
+  if (keyMap[e.key]) {
+    e.preventDefault();
+    handleKeyPress(keyMap[e.key]);
+  }
+});
+
+// 初始化屏幕状态
+updateIndicators();
+renderInputBuffer();
+</script>
+</body>
+</html>
